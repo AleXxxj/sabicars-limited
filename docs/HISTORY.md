@@ -63,6 +63,7 @@ Days before 8 November 2026 were reconstructed on 8 November from the saved Clau
   - **"Saved"**, the first chip: the cars this visitor saved with the heart, shown in place with today's prices and the price alert (the same list as My saved cars), and "All" brings the list back.
   - The **dropdown arrows** show now: they were written as a class whose spaces split it into pieces that drew nothing, on the live site too. On desktop the four boxes, the sort and the cards now end on the same edge.
 - Tests: six new for Cars for sale (search, a typed budget, Under ₦10m, the sort line, the Saved chip, the arrows), each seen failing on the live code first; the old chip test skips the Saved chip. On a production build of the final code: all 9 Cars for sale tests, phone and desktop; the homepage tests 81 passed and 3 skipped; the whole walk, before the arrow and edge fixes, 212 passed and 14 skipped; every gate passed.
+- Alex: "Push when checks pass". Pushed as d00d88f at 14:19 UTC, live at 14:21 (the live page has the Saved chip, the search box, Under ₦10m, the sort line and the arrows). GitHub's End to end and Smoke both passed at 14:30, the hero tests now running in End to end too.
 
 ## 2026-11-14 (Saturday)
 **Instructions from Alex:** 
