@@ -49,7 +49,7 @@ needing attention, or missing. `npm run check:launch` prints the same list.
    - A webhook that never arrives is not fatal: the daily payouts job (step 7) asks Paystack about every transfer still in flight.
    - **Transfer approvals** (Developers → Transfer approvals; older dashboards: Settings → Preferences → Transfer Approval): tick "Confirm transfers in live mode", Approval URL `https://sabicars.vercel.app/api/payments/paystack/approve` (the same path on `sabicars.com` from switch day), Contact email for transfers: an inbox the owner reads, On reject: **Do Nothing** (Blacklist would bar a partner for good if the check itself ever erred), Save changes. This is what makes the transfer code safe to switch off: before sending any transfer, Paystack asks the site, which approves only a Paystack payout its ledger recorded, still waiting, with the same amount and recipient (`web/src/lib/ledger-rules.ts` approvalDecision, 18 checks in `npm run test:ledger`); anything else is refused and lands on `/admin/status#errors`, alerting the managers. A transfer refused or blocked (Paystack blocks one whose check does not answer within a few seconds) shows as failed on the payouts page and can be paid again. Paystack does not document the request's shape or whether it is signed, so the check finds our `scp_…` references wherever they sit and depends on neither; the outline of the latest request (keys and types only) is kept in settings as `paystack_approval_last`. After the first live payout, have the developer read it and confirm the shape.
 5. **Content into the production database**
-   - `npm run legacy:import` (with `LEGACY_MONGO_URI`)
+   - The first copy from the old site: done on 19 October 2026 (`scripts/import-legacy.mts`). Never run it again: it copies everything over, every time, and would undo what was decided on the new platform since (checked 28 November 2026). Switch day uses the final copy instead (B.1).
    - `npm run blog:seed`
    - `npm run ask:seed`
    - `npm run staff:create` for each member of staff
@@ -144,7 +144,11 @@ needing attention, or missing. `npm run check:launch` prints the same list.
 
 1. **Freeze the old admin.**
    - Staff stop adding or editing cars in the old admin.
-   - Run `npm run legacy:import` one final time. It updates what changed and is safe to repeat.
+   - The final copy, from `web/`. It reads the old database (`LEGACY_MONGO_URI`, in `.env.local`) and the live one (`.env.live`):
+     - The plan, which writes nothing: `node --env-file=.env.local --env-file=.env.live --import tsx scripts/final-copy.mts`. It lists the cars it would add, change or hide, and the enquiries, reviews and newsletter sign-ups it would add (also in `.data/final-copy-plan.md`). Read it with the owner.
+     - On the owner's go: the same with `--apply`. It adds only what is new on the old site since the last copy, and changes a car only if the old admin changed it since; the featured row, the hero's cars, photo order, cars hidden on purpose, enquiries already handled, unsubscribes and the hero video all stay. A car changed in both admins is left and listed, for a person to settle. All of it lands in one go, or none of it; run twice, the second run finds nothing to do.
+     - Rehearsed on 28 November 2026 on a copy of the live database (the project's backup, restored into a scratch database): 10 cars and their 112 photos, 1 enquiry and 3 sign-ups added, and no other row in any table changed.
+     - Not `npm run legacy:import`: it reads `.env.local` alone, so it writes the local database, and it would undo everything listed above.
 2. **Vercel → Domains.**
    - Add `sabicars.com` as the primary domain.
    - Add `www.sabicars.com` redirecting to it, as it does today.

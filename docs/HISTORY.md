@@ -15,8 +15,15 @@ Days before 8 November 2026 were reconstructed on 8 November from the saved Clau
   - The launch plan's copy step (LAUNCH.md B.1, `npm run legacy:import`) still points at the local database, not the live one, and the copy would undo the featured row and the hidden cars.
   - The go-live checklist has not moved since 8 November: 20 of 30 tasks done.
   - Can follow the switch: Paystack (Reserve already works by bank transfer without it), the lawyer's read.
-**Built and shipped:** none.
-**Open questions at the end of the day:** who needs a new-admin login; the switch day and hour; the safe final copy (built, then a dry run against the live database for Alex's go).
+- Alex chose: "Prepare, switch in 2-3 days".
+- The old copy (`scripts/import-legacy.mts`) copies everything over, every time. Read line by line, it would have undone: the six-car featured row (the old admin marks 25), the hero's cars, the photo order set here (the Hummer 2), enquiries handled in the new inbox (status reset), unsubscribes (re-subscribed), and the hero video. The nine hidden cars were safe (their hiding is in `listing-corrections.json`, re-applied after every copy). So switch day gets its own copy, which adds only what is new.
+**Built (committed, not pushed):**
+- **`scripts/final-copy.mts`**, switch day's copy. By default it only plans: it reads the old database and the live one (in a read-only transaction) and lists what it would do; `--apply` writes it, all in one go or none. Cars on the old site only: added, never into the featured row or the hero. A car the old admin changed since the last copy: its details follow the old admin, with this platform's corrections applied again, and only what really changes is written; the same photos in another order keep this side's order; a car sold, reserved or hidden here stays so; a car changed in both admins is left and listed for a person. Enquiries, reviews and newsletter sign-ups since the last copy: added; an email already signed up here is left as it is. Blog posts, comments and What's new posts: listed, to add by hand.
+- Its plan against the live site tonight: 10 cars (one RAV4 has "Fuel" typed as its fuel, left blank), 1 enquiry of 27 October, 3 sign-ups; nothing changed, sold or gone on the old side since 19 October.
+- **Rehearsed** on a copy of the live database (the project's backup, exported read-only and restored into a scratch database on this Mac): 10 cars, 112 photos, 1 enquiry, 3 sign-ups and one log row added; no other row in any of the 33 tables changed; the featured row stayed 6, the hero 9, the hidden cars 9. A second run found nothing to do. With every car made to count as changed, it wrote nothing to any car: the hidden cars stayed hidden, and the Hummer 2 and a Venza kept their photo order. Three cars made to disagree: a price changed only here went back to the old admin's (₦31,000,000), one changed in both admins was left and listed, and a missing photo was replaced (7 to 8). The scratch database and the copy of the live data were deleted after.
+- The old copy now refuses a database that has had its first copy (`--again` for a local one on purpose), and LAUNCH.md says so: A.5 and B.1 now give the final copy's two commands, with `.env.live`.
+- The 10 new cars' photos, checked: each shows the car it is listed as.
+**Open questions at the end of the day:** who needs a new-admin login (and the 15-minute walkthrough); the switch day and hour.
 
 ## 2026-11-15 (Sunday)
 **Instructions from Alex:** 

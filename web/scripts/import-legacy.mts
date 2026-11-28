@@ -2,10 +2,11 @@
 /**
  * Imports everything from the legacy Express/Mongo API into the new database.
  *
- * Safe to run repeatedly, right up to cutover: every row is keyed on its Mongo
- * _id, so a second run updates rather than duplicates. Staff keep using the
- * legacy admin until cutover day; the final run then picks up whatever they
- * added in the meantime.
+ * The FIRST copy only (done on the live database on 19 October 2026). It copies
+ * everything over, every time, so it refuses a database that has had its first
+ * copy; switch day's copy is scripts/final-copy.mts, which keeps what was
+ * decided on the new platform. Every row is keyed on its Mongo _id, so a run
+ * with --again (a local database, on purpose) updates rather than duplicates.
  *
  * The legacy database is only ever READ — the Mongo client below calls
  * nothing but find(). The new database is written in one transaction: the
@@ -131,6 +132,18 @@ if (dryRun) process.exit(0);
 // ── Write the new database ──────────────────────────────────────────────────
 const client = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false });
 const db = drizzle(client, { schema });
+
+// A database that has had its first copy (the live one on 19 October 2026) is not copied over again: this copies
+// everything, every time, and would undo what was decided on the new platform since (the featured row, the hero's
+// cars, photo order, handled enquiries, unsubscribes). Switch day uses scripts/final-copy.mts. --again, for a local
+// database being refreshed on purpose.
+const [{ copies }] = await client`select count(*)::int as copies from audit_log where entity = 'legacy_import'`;
+if (copies > 0 && !process.argv.includes("--again")) {
+  console.error("This database has had its first copy already. For switch day, run scripts/final-copy.mts (docs/LAUNCH.md B.1).");
+  console.error("To copy everything over again on purpose (a local database), add --again.");
+  await client.end();
+  process.exit(1);
+}
 const counts: Record<string, number> = {};
 const skipped: string[] = [];
 
