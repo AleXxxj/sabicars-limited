@@ -4,6 +4,17 @@ One section per working day, newest first. Each records what Alex John asked for
 
 Days before 8 November 2026 were reconstructed on 8 November from the saved Claude Code transcripts and the commit history; from 8 November on, the day's entry is written at the end of the day (a Claude Code hook refuses to end a day with commits until it is).
 
+## 2026-11-29 (Sunday)
+**Instructions from Alex:**
+- Logins for three staff: Marvellous (enquiries and chat, confirming the stock, routine checks); Yazeed and Farouk (managing the stock: uploading, unlisting; both on the check team).
+- "we are switching today": a list of what the go-live checklist has done and what is left, and the site's level and grade.
+- News: the CEO had a call from a buyer who got his number from ChatGPT, asking it where to get a Hummer bus with an easy payment plan. Alex wants the switch not to disturb that, and the new site to be found more easily than the old one.
+**Decisions and why:**
+- The three as "sales": that role opens Enquiries, Inventory (adding, editing and hiding cars), Reservations, the Sourcing Desk, Conversations and the inspection checks; "manager" adds reviews, partners, payouts, the blog, Audience and System status, which none of their work needs. New staff get enquiry alerts by default.
+- `npm run staff:create` loads `.env.local` alone, so its staff row lands in the local database while the login is made in the real Supabase project: the live site would not know them. Run with `.env.live` too.
+- Checked for the switch: the live database still runs Supabase's smaller compute size (60 connections, the size that stalled on 30 October), not "Small"; all three phone numbers (0810 188 5558, 0912 159 6011, WhatsApp 0805 506 5825) are the same on the new site; robots.txt lets every search engine and AI crawler read everything but /admin; llms.txt describes Sabicars for AI assistants.
+- Searches and AI answers through the switch: the same address, every old link forwarding permanently to its new page, the same numbers, and far more to find. Added to switch day: Bing Webmaster Tools beside Google Search Console, since ChatGPT's search leans on Bing.
+
 ## 2026-11-28 (Saturday)
 **Instructions from Alex:**
 - "i want to push this live, what do u think?" Nothing new was waiting on the platform (all of the 15th's work is live), so read as switch day: sabicars.com showing the new platform.
