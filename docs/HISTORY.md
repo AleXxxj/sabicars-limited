@@ -4,6 +4,20 @@ One section per working day, newest first. Each records what Alex John asked for
 
 Days before 8 November 2026 were reconstructed on 8 November from the saved Claude Code transcripts and the commit history; from 8 November on, the day's entry is written at the end of the day (a Claude Code hook refuses to end a day with commits until it is).
 
+## 2026-11-28 (Saturday)
+**Instructions from Alex:**
+- "i want to push this live, what do u think?" Nothing new was waiting on the platform (all of the 15th's work is live), so read as switch day: sabicars.com showing the new platform.
+**Decisions and why:**
+- Advised yes, as a planned switch in two or three days, not tonight. Checked first (read-only: the old API once, the live database in a read-only transaction):
+  - Staff added 9 cars to the old admin this week (26 to 28 November, 3 of them between 23:05 and 23:38 Lagos time tonight); with the 2007 Hiace of 19 October, 10 cars are on the old site only. Prices of the 59 cars on both agree, and nothing has been sold or changed on either side since 19 October.
+  - 9 cars for sale on the old site stay hidden on the new one on purpose (5 October: one photo or copied photos, and the ₦36m 4Runner duplicate).
+  - One account can sign in to the new admin (the owner's, since 19 October): the staff who upload cars have none.
+  - The launch plan's copy step (LAUNCH.md B.1, `npm run legacy:import`) still points at the local database, not the live one, and the copy would undo the featured row and the hidden cars.
+  - The go-live checklist has not moved since 8 November: 20 of 30 tasks done.
+  - Can follow the switch: Paystack (Reserve already works by bank transfer without it), the lawyer's read.
+**Built and shipped:** none.
+**Open questions at the end of the day:** who needs a new-admin login; the switch day and hour; the safe final copy (built, then a dry run against the live database for Alex's go).
+
 ## 2026-11-15 (Sunday)
 **Instructions from Alex:** 
 - "Do this task here", for the suggested task "Fix missing-car 404 sent as Next's empty error shell" (late on the 14th), then "Try again", four times.
