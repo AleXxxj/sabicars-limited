@@ -16,6 +16,9 @@ import { timedFetch } from "@/lib/deadline";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (!pathname.startsWith("/admin")) return NextResponse.next({ request });
+  // Where a new member of staff chooses a password, from their welcome email: they have no session to refresh, and
+  // the page's own form is what signs them in. Sending them to the sign-in page would leave them with no way in.
+  if (pathname === "/admin/set-password") return NextResponse.next({ request });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
