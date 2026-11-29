@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { withinLimit } from "@/lib/rate-limit";
+import { passwordChosen } from "@/lib/staff-invites";
 import { passwordProblem } from "@/lib/staff-password";
 import { createClient } from "@/lib/supabase/server";
 import { authConfigured } from "@/lib/supabase/config";
@@ -55,7 +56,7 @@ export async function setStaffPassword(prev: SetPasswordState | null, formData: 
     if (error) return { error: EXPIRED, dead: true };
   }
 
-  const { error } = await supabase.auth.updateUser({ password });
+  const { data, error } = await supabase.auth.updateUser({ password });
   if (error) {
     // No session at all: the link's sign-in did not hold (or a second try came long after). Only a new link helps.
     if (error.name === "AuthSessionMissingError" || error.code === "session_not_found") return { error: EXPIRED, dead: true };
@@ -68,6 +69,8 @@ export async function setStaffPassword(prev: SetPasswordState | null, formData: 
     return { verified: true, error: said };
   }
 
+  // On record, and no "set your password" reminder for someone who has.
+  if (data.user) await passwordChosen(data.user.id);
   revalidatePath("/admin", "layout");
   redirect("/admin");
 }

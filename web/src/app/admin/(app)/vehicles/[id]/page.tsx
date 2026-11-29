@@ -79,7 +79,7 @@ export default async function EditVehicle({ params, searchParams }: Props) {
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-12">
           <PhotoManager vehicleId={v.id} photos={media.filter((m) => m.kind === "photo").map((m) => ({ id: m.id, url: m.url, alt: m.alt }))} />
-          <VehicleForm vehicle={v} options={options} canSetPrices={can.setPrices(me)} />
+          <VehicleForm vehicle={v} options={options} canSetPrices={can.priceCars(me)} canRecordSale={can.recordSalePrice(me)} />
         </div>
 
         <aside className="space-y-10 lg:sticky lg:top-36 lg:self-start">

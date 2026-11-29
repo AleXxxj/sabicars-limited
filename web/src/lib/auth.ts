@@ -59,7 +59,15 @@ export const requireStaff = cache(async (): Promise<StaffMember> => {
 export const can = {
   /** Every role: listing and updating cars is the core of the job. */
   editInventory: () => true,
-  setPrices: (s: StaffMember) => s.role === "owner" || s.role === "manager",
+  /**
+   * Every role: the people who upload a car also price it, and whoever checks the listings can correct a wrong one
+   * (Alex, 29 November 2026). Each change is kept in the car's history with the person's name.
+   */
+  priceCars: (s: StaffMember) => s.role === "owner" || s.role === "manager" || s.role === "sales",
+  /** What a car sold for: it decides a partner's commission, so it is money. */
+  recordSalePrice: (s: StaffMember) => s.role === "owner" || s.role === "manager",
+  /** Refunding or cancelling a paid reservation: money. */
+  handleDeposits: (s: StaffMember) => s.role === "owner" || s.role === "manager",
   seeMoney: (s: StaffMember) => s.role === "owner" || s.role === "manager",
   manageStaff: (s: StaffMember) => s.role === "owner",
   /** Anyone can record an inspection; putting the seal on it in public is a manager's call. */

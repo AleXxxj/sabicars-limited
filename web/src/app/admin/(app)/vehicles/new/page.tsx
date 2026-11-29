@@ -20,7 +20,7 @@ export default async function NewVehicle() {
         It starts as a draft — not on the website — until you set it to Available. Photos are added on the next screen.
       </p>
       <div className="mt-10 max-w-4xl">
-        <VehicleForm options={options} canSetPrices={can.setPrices(me)} />
+        <VehicleForm options={options} canSetPrices={can.priceCars(me)} canRecordSale={can.recordSalePrice(me)} />
       </div>
     </>
   );

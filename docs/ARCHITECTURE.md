@@ -335,7 +335,9 @@ configuration without printing keys).
   drivetrain; prices refused unless they are digits (`31,000,000Z` is
   rejected); nothing typed is lost on an error; save bar pinned for phones.
   A vehicle's address is fixed once it has been public. Sold records the sale
-  date. Only owners and managers can change prices.
+  date. Every role sets and changes a car's price (since 29 November 2026: the
+  people who upload cars price them); what a car sold for, which decides a
+  partner's commission, stays with owners and managers.
 - **Photos** go from the phone straight to Cloudinary, shrunk to 2,400px in the
   browser first; our server signs each upload and verifies Cloudinary's
   signature on the result before recording it. Reorder, set the cover, remove.

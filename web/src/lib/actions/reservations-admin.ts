@@ -57,8 +57,8 @@ export async function addShowroomDeposit(_prev: Result | null, formData: FormDat
 export async function endReservationAction(id: string, how: "cancel" | "refund", note: string): Promise<Result> {
   const me = await requireStaff();
   if (!z.uuid().safeParse(id).success) return { ok: false, error: "That reservation is not here." };
-  if (how === "refund" && !can.setPrices(me)) return { ok: false, error: "Only the owner or a manager can refund a deposit." };
-  if (how === "cancel" && !can.setPrices(me)) {
+  if (how === "refund" && !can.handleDeposits(me)) return { ok: false, error: "Only the owner or a manager can refund a deposit." };
+  if (how === "cancel" && !can.handleDeposits(me)) {
     const [row] = await db.select({ paidAt: reservations.paidAt }).from(reservations).where(and(eq(reservations.id, id), eq(reservations.dealerId, me.dealerId))).limit(1);
     if (row?.paidAt) return { ok: false, error: "Only the owner or a manager can cancel a paid deposit (the money stays with Sabicars). Ask them, or refund it." };
   }

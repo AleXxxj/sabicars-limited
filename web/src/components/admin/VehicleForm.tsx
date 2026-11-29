@@ -81,7 +81,17 @@ export interface FormOptions {
   locations: { id: string; name: string }[];
 }
 
-export function VehicleForm({ vehicle: v, options, canSetPrices }: { vehicle?: Vehicle; options: FormOptions; canSetPrices: boolean }) {
+export function VehicleForm({
+  vehicle: v,
+  options,
+  canSetPrices,
+  canRecordSale,
+}: {
+  vehicle?: Vehicle;
+  options: FormOptions;
+  canSetPrices: boolean;
+  canRecordSale: boolean;
+}) {
   const [state, dispatch, pending] = useActionState(saveVehicle, null);
   // "Saved" shows for the latest save until its timer dismisses it. Derived from
   // the result rather than set in an effect, so it costs no extra render.
@@ -210,12 +220,12 @@ export function VehicleForm({ vehicle: v, options, canSetPrices }: { vehicle?: V
           error={err("soldPrice")}
           label="Sold for (₦), when sold"
           hint={
-            canSetPrices
+            canRecordSale
               ? "What the buyer actually paid. Private: it only feeds the Sabicars Price Index, which publishes averages."
               : "Only an owner or manager records the sale price."
           }
         >
-          <input name="soldPrice" inputMode="numeric" disabled={!canSetPrices} defaultValue={nairaText(v?.soldPriceMinor)} className={`figures ${input}`} />
+          <input name="soldPrice" inputMode="numeric" disabled={!canRecordSale} defaultValue={nairaText(v?.soldPriceMinor)} className={`figures ${input}`} />
         </Field>
         <Field error={err("badge")} label="Label on the listing (optional)">
           <Select invalid={Boolean(err("badge"))} name="badge" options={BADGE} value={v?.badge} blankLabel="None" />

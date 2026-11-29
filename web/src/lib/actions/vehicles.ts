@@ -190,9 +190,9 @@ export async function saveVehicle(_prev: ActionResult | null, formData: FormData
   const before = f.id ? await ownVehicle(me, f.id) : null;
   if (f.id && !before) return { ok: false, error: "That vehicle no longer exists." };
 
-  // Prices are for owners and managers. For anyone else the submitted figures
-  // are ignored and the stored ones kept — the field is read-only in their form.
-  const pricing = can.setPrices(me);
+  // Who may price a car is can.priceCars (every role since 29 November 2026). Where it says no, the submitted
+  // figures are ignored and the stored ones kept: the field is read-only in that form.
+  const pricing = can.priceCars(me);
   const priceMinor = pricing ? (f.price ?? null) : (before?.priceMinor ?? null);
   const wasPriceMinor = pricing ? (f.wasPrice ?? null) : (before?.wasPriceMinor ?? null);
   if (wasPriceMinor && (!priceMinor || wasPriceMinor <= priceMinor)) {
@@ -252,7 +252,7 @@ export async function saveVehicle(_prev: ActionResult | null, formData: FormData
     // Sold keeps its original date if it already had one; leaving "sold" clears it.
     soldAt: f.status === "sold" ? (before?.soldAt ?? now) : null,
     // What it sold for is money: only owners and managers set it, and it goes with the sale.
-    soldPriceMinor: f.status === "sold" ? (pricing ? (f.soldPrice ?? null) : (before?.soldPriceMinor ?? null)) : null,
+    soldPriceMinor: f.status === "sold" ? (can.recordSalePrice(me) ? (f.soldPrice ?? null) : (before?.soldPriceMinor ?? null)) : null,
     publishedAt: before?.publishedAt ?? (listed ? now : null),
   };
 

@@ -87,7 +87,7 @@ export default async function ReservationsAdmin() {
         )}
         {r.note && <p className="mt-1 text-xs text-text-muted">{r.note}</p>}
       </div>
-      <ReservationActions id={r.id} status={r.status} paid={Boolean(r.paidAt)} manager={can.setPrices(me)} refundLabel={`${formatNaira(refundFor(r.paidMinor ?? r.amountMinor).refundMinor)} back`} />
+      <ReservationActions id={r.id} status={r.status} paid={Boolean(r.paidAt)} manager={can.handleDeposits(me)} refundLabel={`${formatNaira(refundFor(r.paidMinor ?? r.amountMinor).refundMinor)} back`} />
     </li>
   );
 
