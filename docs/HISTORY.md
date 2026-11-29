@@ -8,6 +8,7 @@ Days before 8 November 2026 were reconstructed on 8 November from the saved Clau
 **Instructions from Alex:**
 - Logins for three staff: Marvellous (enquiries and chat, confirming the stock, routine checks); Yazeed and Farouk (managing the stock: uploading, unlisting; both on the check team).
 - "we are switching today": a list of what the go-live checklist has done and what is left, and the site's level and grade.
+- A credit, "powered by ICS inova creative studio": on the website's footer, the staff app and every email, linked, with the ICS logo (his choices). The logo and the web address are still being made; he will forward them, and nothing goes up before then.
 - News: the CEO had a call from a buyer who got his number from ChatGPT, asking it where to get a Hummer bus with an easy payment plan. Alex wants the switch not to disturb that, and the new site to be found more easily than the old one.
 **Decisions and why:**
 - The three as "sales": that role opens Enquiries, Inventory (adding, editing and hiding cars), Reservations, the Sourcing Desk, Conversations and the inspection checks; "manager" adds reviews, partners, payouts, the blog, Audience and System status, which none of their work needs. New staff get enquiry alerts by default.
