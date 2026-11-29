@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { auditLog, staff } from "@/db/schema";
 import { can, requireStaff, type StaffMember } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/admin-nav";
+import { StaffControls } from "@/components/admin/StaffControls";
 
 export const metadata: Metadata = { title: "Staff · Admin", robots: { index: false, follow: false } };
 
@@ -33,6 +34,7 @@ const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: 
 export default async function StaffPage() {
   const me = await requireStaff();
   if (!can.seeMoney(me)) redirect("/admin");
+  const owner = can.manageStaff(me);
 
   const people = await db.select().from(staff).where(eq(staff.dealerId, me.dealerId));
   const events = people.length
@@ -49,7 +51,7 @@ export default async function StaffPage() {
       const invited = last(p.id, ["invite", "new_link"]);
       const chosen = last(p.id, ["password_set"]);
       const status = !p.isActive
-        ? { text: "Switched off: cannot sign in", tone: "text-text-muted" }
+        ? { text: "Access paused: cannot sign in", tone: "text-danger" }
         : invited && (!chosen || chosen < invited)
           ? { text: `Invited ${day(invited)}: has not chosen a password yet`, tone: "text-warning" }
           : { text: chosen ? `Active since ${day(chosen)}` : "Active", tone: "text-success" };
@@ -75,6 +77,9 @@ export default async function StaffPage() {
               </p>
               <p className="truncate text-sm text-text-muted">{p.email}</p>
               <p className={`mt-1 text-sm ${p.status.tone}`}>{p.status.text}</p>
+              {owner && (
+                <StaffControls id={p.id} name={p.fullName ?? p.email} role={p.role} active={p.isActive} alerts={p.receivesAlerts} self={p.id === me.id} />
+              )}
             </div>
             <div className="flex items-center gap-3 text-sm">
               <span className="text-text-muted">{p.receivesAlerts ? "Enquiry alerts on" : "Enquiry alerts off"}</span>
@@ -94,7 +99,12 @@ export default async function StaffPage() {
             </div>
           ))}
         </dl>
-        <p className="mt-8 text-sm text-text-muted">New staff are invited by email and choose their own password; nobody else ever knows it.</p>
+        <p className="mt-8 text-sm text-text-muted">
+          {owner
+            ? "Pausing someone signs them out at once; restoring them lets them sign in again with the same password. Nobody can pause or change their own role, and there is always at least one owner. Every change is recorded with your name."
+            : "Only the owner can change roles, pause access or turn alerts on and off."}{" "}
+          New staff are invited by email and choose their own password; nobody else ever knows it.
+        </p>
       </section>
     </>
   );

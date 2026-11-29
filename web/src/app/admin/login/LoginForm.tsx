@@ -11,8 +11,14 @@ const field =
 export function LoginForm({ disabled }: { disabled: boolean }) {
   const search = useSearchParams();
   const [state, action, pending] = useActionState(signIn, null);
-  const notStaff = search.get("error") === "not_staff";
-  const error = state?.error ?? (notStaff ? "That account is not authorised for the Sabicars admin." : null);
+  const reason = search.get("error");
+  const error =
+    state?.error ??
+    (reason === "not_staff"
+      ? "That account is not authorised for the Sabicars admin."
+      : reason === "paused"
+        ? "Your access to the Sabicars admin is paused. Ask the owner."
+        : null);
 
   return (
     <form action={action} className="grid gap-6">

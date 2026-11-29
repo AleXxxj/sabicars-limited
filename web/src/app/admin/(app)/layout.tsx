@@ -56,17 +56,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Logo href="/admin" />
             <span className="eyebrow hidden !text-text-muted sm:inline">Admin</span>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-3 sm:gap-5">
             <Link href="/vehicles" className="eyebrow hidden !text-text-secondary hover:!text-text-primary md:inline" target="_blank">
               View site ↗
             </Link>
             {/* Who is signed in, and as what: on a phone too, so nobody has to guess their own role. */}
             <span className="text-right text-xs leading-tight text-text-muted">
-              <span className="block max-w-[7.5rem] truncate text-text-secondary sm:max-w-none">{me.fullName ?? me.email}</span>
+              {/* A phone has room for the first name only; the role is what matters there. */}
+              <span className="block max-w-[4.5rem] truncate text-text-secondary sm:hidden">{(me.fullName ?? me.email).split(" ")[0]}</span>
+              <span className="hidden text-text-secondary sm:block">{me.fullName ?? me.email}</span>
               {ROLE_LABEL[me.role]}
             </span>
             <form action={signOut}>
-              <button type="submit" className="eyebrow min-h-12 !text-text-secondary hover:!text-text-primary">
+              <button type="submit" className="eyebrow min-h-12 whitespace-nowrap !text-text-secondary hover:!text-text-primary">
                 Sign out
               </button>
             </form>

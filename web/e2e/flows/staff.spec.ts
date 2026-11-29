@@ -25,5 +25,15 @@ test("on a phone, the owner sees their own role in the header and every member o
   await expect(me, "the signed-in owner is not in the list").toHaveCount(1);
   await expect(me).toContainText("Owner");
   for (const role of ["Owner", "Manager", "Sales"]) await expect(page.getByRole("term").filter({ hasText: role })).toBeVisible();
+
+  // The owner's controls: nobody pauses or demotes themselves; alerts can be switched, and the change is saved.
+  await expect(me.getByRole("button", { name: "Pause access" }), "the owner could pause their own access").toBeDisabled();
+  await expect(me.getByRole("combobox"), "the owner could change their own role").toBeDisabled();
+  // The CI login starts with alerts off (scripts/seed-e2e.mts); on, then back off, leaves it as it was.
+  await expect(me).toContainText("Enquiry alerts off");
+  await me.getByRole("button", { name: "Turn alerts on" }).click();
+  await expect(me, "turning alerts on was not saved").toContainText("Enquiry alerts on");
+  await me.getByRole("button", { name: "Turn alerts off" }).click();
+  await expect(me, "turning alerts off was not saved").toContainText("Enquiry alerts off");
   assertNoFaults(faults);
 });

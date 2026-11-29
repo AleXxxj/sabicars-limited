@@ -43,9 +43,9 @@ export const requireStaff = cache(async (): Promise<StaffMember> => {
   const [record] = await timed("auth-staff-row", withDeadline(db.select().from(staff).where(eq(staff.id, user.id)).limit(1), 12_000, "The database"));
   if (!record || !record.isActive) {
     // Authenticated but not authorised: end the session rather than leave
-    // them half signed in.
+    // them half signed in. A paused member of staff is told so (the owner pauses on the Staff page).
     await supabase.auth.signOut();
-    redirect("/admin/login?error=not_staff");
+    redirect(record ? "/admin/login?error=paused" : "/admin/login?error=not_staff");
   }
 
   return { id: record.id, dealerId: record.dealerId, email: record.email, fullName: record.fullName, role: record.role };
