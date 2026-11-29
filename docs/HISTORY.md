@@ -4,6 +4,40 @@ One section per working day, newest first. Each records what Alex John asked for
 
 Days before 8 November 2026 were reconstructed on 8 November from the saved Claude Code transcripts and the commit history; from 8 November on, the day's entry is written at the end of the day (a Claude Code hook refuses to end a day with commits until it is).
 
+## 2026-11-30 (Monday)
+**Instructions from Alex:**
+- "do all this night and post it": post "Built for Lagos", hide the off-niche videos and the ones that promise 40% without its conditions, and make the Hummer 1, 2 and 3 video and the first price watch.
+- Midway: "why not make two to three videos have one branded cover image of a full humer 1 nd 2 pics branded". In other words, INKAS's pinned row.
+**Done on the Hummer TikTok (@sabicars.toyotabushub), 00:00–00:25 Lagos:**
+- The profile save from the night before went live: "Sabicars Hummer Buses", the S mark and the official bio.
+- "Built for Lagos" was posted at 00:01 with the approved caption. TikTok's own review passed it within minutes.
+- Two new 20-second reels were made and posted: Hummer 1 at 00:16 and Hummer 2 at 00:17.
+  - Each has five cards cut on the beat of the last 20 seconds of the "Built for Lagos" score: engine, seats, best for, the lowest price with its date, and 40% with its conditions.
+  - The facts are the site's own (`hiace-family.ts`). The prices are the 30 November ones from the live llms.txt: Hummer 1 from ₦24M, Hummer 2 from ₦30M.
+  - The photos are real: the white 2013 Hummer 1 and the black 2019 Hummer 2, with no plates showing.
+  - Made in web/.data/social/tiktok (`tiktok.html`, `render.mjs`, `cutaudio.swift`). Encoded with the Lagos `encode.swift` and `transcode.swift` into HEVC, 7.3 and 7.4 MB, under the Chrome tool's 10 MB.
+- The pinned row became one banner, as INKAS does it. TikTok's grid shows the middle 3:4 of each cover, and the three covers' middles join:
+  - left: "HUMMER 1" over the white bus;
+  - middle: the brand panel (logo, "THE HOME OF THE HUMMER BUS.", Sabicars Limited · RC 1560100, Nationwide delivery, sabicars.com);
+  - right: "HUMMER 2" over the black bus.
+  - No prices on the covers, because pinned covers stay up.
+  - "Built for Lagos" got the brand panel as its cover. TikTok allows one caption or cover edit a day, within 7 days of posting.
+  - The pins went Hummer 2, then "Built for Lagos", then Hummer 1, because TikTok shows the newest pin first.
+- Hidden ("Only me", which can be undone): the five worst promises.
+  - "Pay 40% and the bus is yours" (the 2017 high roof).
+  - "You don't have to pay 100% upfront".
+  - "Clean Toyota Hiace… with 40%Down Payment, you can get this bus".
+  - "Toyota Hiace buses available in variety… Pay 40% Down Payment and get yours".
+  - "40%Down Payment and it's yours".
+  - Still to hide, a few at a time: about nine more with the bare 40% promise, and three off-niche videos.
+- TikTok asked to turn on automatic music and content checks for the whole account. Declined: it is an account setting nobody approved, and the music is Sabicars' own.
+- On the web, the grid's first tile plays a preview of its video when the pointer is near, so it showed "2.0-LITRE" and "16 SEATS" frames for a while. The stored cover is correct (checked on the post's edit page). Phones show the still cover.
+**Left open:**
+- The rest of the hiding.
+- The Hummer 1, 2 and 3 explainer and the first price watch (the pinned trio took their place tonight), and a Hummer 3 video.
+- The Instagram appeal.
+- The Facebook Page link.
+
 ## 2026-11-29 (Sunday)
 **Instructions from Alex:**
 - Logins for three staff: Marvellous (enquiries and chat, confirming the stock, routine checks); Yazeed and Farouk (managing the stock: uploading, unlisting; both on the check team).
