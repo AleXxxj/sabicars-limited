@@ -37,6 +37,29 @@ Days before 8 November 2026 were reconstructed on 8 November from the saved Clau
 - The Hummer 1, 2 and 3 explainer and the first price watch (the pinned trio took their place tonight), and a Hummer 3 video.
 - The Instagram appeal.
 - The Facebook Page link.
+**Sinai's profile, recreated (morning):**
+- Alex sent a screenshot of @sinaitraveloffcial (a Lagos travel agency) with: "i want to recreate timeline like that sinai for sabicars".
+- What that profile has:
+  - TikTok's "Verified business" label;
+  - Email, Phone and Address buttons (a business account);
+  - a row of circles spelling SINAI, one letter per circle, each a category;
+  - designed pinned posts.
+- The circles are TikTok Story Highlights, which TikTok has been rolling out since about May 2026 and not to every account yet. You post Stories, then group them into a named highlight from the profile in the phone app.
+- Made for the Hummer channel: eight circles that spell SABI in green and CARS in orange, the logo's two colours set in Archivo (not the logo's Exo 2, which the brand rules keep for the logo itself).
+  - The circles: Sabicars, Hummer 1, Hummer 2, Hummer 3, Prices, Drive Plan, Reach us, Sabi tips.
+  - Each opens with its letter card, then 1 to 4 stories: 26 images in all.
+  - The facts come from the site's own sources:
+    - `hiace-family.ts` for Hummer 1, 2 and 3;
+    - `drive-plan.ts` for the Drive Plan: 40% down from 2010, 50% for 2008–2009, no Autochek finance before 2008, 6 months of bank statements, the lender setting the rate and term;
+    - `site.ts` for the address, phones and hours;
+    - the buyer's guide for five checks before buying.
+  - No fixed prices in the long-lived circles, since the buyer's guide itself says printed prices go stale within weeks. The Prices circle holds a weekly dated price watch, starting with 30 November.
+  - Files: web/.data/social/tiktok (`stories.html`, `render-stories.mjs`, `stories/` with eight folders in posting order, and `Sabicars-highlight-stories.zip`).
+  - Stories and highlights are posted from the phone app, so Alex posts them.
+- To finish the Sinai look, Alex's steps:
+  1. Switch the account to a Business account. This allows only commercially licensed music, which doesn't matter here because Sabicars' music is its own.
+  2. Add the website, info@sabicars.com, the phone and the address.
+  3. Apply for "Verified business" with the CAC certificate. It must be in colour with all four corners showing, and the legal name, RC number and address must match. Review takes up to three business days.
 
 ## 2026-11-29 (Sunday)
 **Instructions from Alex:**
