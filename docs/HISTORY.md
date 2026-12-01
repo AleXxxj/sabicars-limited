@@ -4,6 +4,11 @@ One section per working day, newest first. Each records what Alex John asked for
 
 Days before 8 November 2026 were reconstructed on 8 November from the saved Claude Code transcripts and the commit history; from 8 November on, the day's entry is written at the end of the day (a Claude Code hook refuses to end a day with commits until it is).
 
+## 2026-12-01 (Tuesday)
+**Instructions from Alex:** screenshots of four "Site error" alerts from System status: "A file of the page failed to arrive while it first loaded, again within a minute of reloading itself", one time each, on /ask, /contact, a Hummer 1 car page and a blog post. Alex: "my weekly limit is at 92% and i woke up those error message this morning m confuse on what to do".
+**Checked:** the three files named in the alerts (two scripts and a stylesheet) and the home page all answer 200 on sabicars.com. So the files exist, and each alert is one visitor's connection dropping while their page loaded, not a fault in the site.
+**Advice:** press Resolve. Worry only if one page shows the error many times, or sabicars.com doesn't open. Answers are kept short while Alex's weekly limit is low.
+
 ## 2026-11-30 (Monday)
 **Instructions from Alex:**
 - "do all this night and post it": post "Built for Lagos", hide the off-niche videos and the ones that promise 40% without its conditions, and make the Hummer 1, 2 and 3 video and the first price watch.
