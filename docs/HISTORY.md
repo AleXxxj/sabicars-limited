@@ -13,6 +13,11 @@ Days before 8 November 2026 were reconstructed on 8 November from the saved Clau
 - Full-price and bulk payments are new kinds of payment, not just a second gateway.
 **Proposed (waiting on Alex):** a ₦/$ rate that staff set in the admin, so buyers abroad see one fixed dollar price and Sabicars is never caught out by a provider's conversion.
 **In progress:** a reading of both providers' official developer documents: initialize, verify, webhook signatures, USD support, limits and test cards. The build plan follows from it.
+**The providers' documents, read:**
+- Payaza fits first. It states USD card collection, signs its webhooks (x-payaza-signature, HMAC-SHA512, base64), has a lookup by our reference, publishes test cards, and offers USD vIBANs for wire-sized payments.
+- TransactPay is second. Every create call needs an RSA-encrypted body, its webhooks are unsigned (every one must be checked with Verify), its docs show no USD card collection (only its pricing page lists international USD cards, at 5%), and its live address is unclear.
+- Neither publishes a single-payment limit, or whether USD settles in dollars or naira. Alex is to ask both.
+- Plan: Payaza first, TransactPay second; a payments record with its currency and provider; full-price and bulk orders built after Alex's weekly limit resets.
 **Open:**
 - Payaza and TransactPay merchant accounts and their test keys. Alex puts the keys in `.env.local` himself.
 - Who sets the dollar rate.
