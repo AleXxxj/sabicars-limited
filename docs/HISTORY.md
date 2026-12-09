@@ -4,6 +4,19 @@ One section per working day, newest first. Each records what Alex John asked for
 
 Days before 8 November 2026 were reconstructed on 8 November from the saved Claude Code transcripts and the commit history; from 8 November on, the day's entry is written at the end of the day (a Claude Code hook refuses to end a day with commits until it is).
 
+## 2026-12-09 (Wednesday)
+**Instructions from Alex:** "i was asked to add payaza and transactpay on the sabicars site as a payment method so that customer oversees who want to buy high volume".
+- His answers: neither merchant account is open yet. Overseas buyers should be able to reserve a car (the deposit), pay the full price, and pay for bulk orders of several buses. They pay in US dollars.
+**Found in the code:**
+- Online payments today are Paystack only, and only for reservations (`lib/reserve.ts`, `lib/paystack.ts`, the `scr_` references, the Paystack webhook).
+- Every amount is stored in kobo, and the 40% rule is judged in naira. Dollars therefore need a currency on each payment and a stated exchange rate.
+- Full-price and bulk payments are new kinds of payment, not just a second gateway.
+**Proposed (waiting on Alex):** a ₦/$ rate that staff set in the admin, so buyers abroad see one fixed dollar price and Sabicars is never caught out by a provider's conversion.
+**In progress:** a reading of both providers' official developer documents: initialize, verify, webhook signatures, USD support, limits and test cards. The build plan follows from it.
+**Open:**
+- Payaza and TransactPay merchant accounts and their test keys. Alex puts the keys in `.env.local` himself.
+- Who sets the dollar rate.
+
 ## 2026-12-01 (Tuesday)
 **Instructions from Alex:** screenshots of four "Site error" alerts from System status: "A file of the page failed to arrive while it first loaded, again within a minute of reloading itself", one time each, on /ask, /contact, a Hummer 1 car page and a blog post. Alex: "my weekly limit is at 92% and i woke up those error message this morning m confuse on what to do".
 **Checked:** the three files named in the alerts (two scripts and a stylesheet) and the home page all answer 200 on sabicars.com. So the files exist, and each alert is one visitor's connection dropping while their page loaded, not a fault in the site.
