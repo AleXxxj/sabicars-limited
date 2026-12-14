@@ -4,6 +4,19 @@ One section per working day, newest first. Each records what Alex John asked for
 
 Days before 8 November 2026 were reconstructed on 8 November from the saved Claude Code transcripts and the commit history; from 8 November on, the day's entry is written at the end of the day (a Claude Code hook refuses to end a day with commits until it is).
 
+## 2026-12-14 (Monday)
+**Instructions from Alex:** WhatsApp enquiries, messages and proposals have been going unanswered, so he wants "a response system" that knows what Sabicars is and offers. It should reply even to proposals that are not about Sabicars' stock, and "get back to the admin incase it needs more clerification".
+- His answers: the number is 0805 506 5825 (the site's WhatsApp); alerts go to Alex, Christ D and the sales staff (Yazeed, Faruq, Marvelous); Instagram is still not back after the selfie check.
+**Decisions and why:**
+- Build on Sabi, the existing Ask Sabicars assistant (`lib/assistant`). It already knows the stock, prices, the Drive Plan and the buyer's guide, and it already hands chats to staff. What it lacks is the WhatsApp connection: Meta's WhatsApp Business Platform (Cloud API).
+- Set it up under Alex's own Facebook login, in a new Meta Business portfolio, not the owner's login where Instagram is locked. Build and test on Meta's free test number before connecting 0805 506 5825. Meta's coexistence lets the number stay in the WhatsApp Business app on the phone.
+- Three parts:
+  1. receive and reply, with every conversation saved;
+  2. hand over to a person for proposals, complaints, money or anything unsure, with alerts in the staff app, replies from the admin, and Sabi learning from the answer;
+  3. guard rails: no promised discounts, dates or deals; 40% always with its conditions; plain English; a person whenever someone asks for one.
+- Christ D needs a staff login (Owner) to get the alerts. His email is asked for.
+**Open:** Alex's go to start Part 1; Alex's Meta business portfolio, developer app and test number; Christ D's email.
+
 ## 2026-12-09 (Wednesday)
 **Instructions from Alex:** "i was asked to add payaza and transactpay on the sabicars site as a payment method so that customer oversees who want to buy high volume".
 - His answers: neither merchant account is open yet. Overseas buyers should be able to reserve a car (the deposit), pay the full price, and pay for bulk orders of several buses. They pay in US dollars.
