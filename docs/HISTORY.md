@@ -4,6 +4,19 @@ One section per working day, newest first. Each records what Alex John asked for
 
 Days before 8 November 2026 were reconstructed on 8 November from the saved Claude Code transcripts and the commit history; from 8 November on, the day's entry is written at the end of the day (a Claude Code hook refuses to end a day with commits until it is).
 
+## 2026-12-18 (Friday)
+**Instructions from Alex:** signed in to Meta in Chrome so the WhatsApp setup could start; then "yes, create" for the business portfolio and the developer app; later "i want to re try" the phone check.
+**Decisions and why:**
+- Created a new Meta business portfolio, **Sabicars Limited** (contact Alex John, info@sabicars.com, full control), under Alex's own login. The existing Inova creative studio portfolio was left alone: the WhatsApp number must belong to Sabicars on paper, not to another company.
+- Started Alex's Meta for Developers sign-up and accepted the Platform Terms with his yes. It stops at a phone check.
+- Meta now wants the phone added and confirmed in Accounts Center first. Alex's own mobile is used for that, never the shop line 0805 506 5825: that number joins later inside the app (WhatsApp, API Setup, Add phone number) with WhatsApp's own code, through coexistence so the shop phone keeps working.
+- Meta's "temporary error sending your confirmation text" is an SMS delivery failure on Meta's side. One try at a time; repeated tries are the pattern that locked Instagram. Fallback: the developer page's "verify by adding a credit card", typed by Alex.
+- The retry reached Meta's "confirm it's you with your passkey" screen. Identity checks are Alex's to do, so the work stopped there.
+**Ideas raised (not yet built):** none new.
+**Rejected or reversed:** putting the shop line in Accounts Center (Alex tried it; it would tie Sabicars' main line to a personal Facebook login).
+**Built and shipped:** nothing in code; the Meta business portfolio exists.
+**Open questions at the end of the day:** Alex confirms his phone (passkey, then SMS code) or uses the card option; then the developer sign-up is finished and the app "Sabicars WhatsApp" is created with Meta's test number; Christ D's email for his staff login.
+
 ## 2026-12-14 (Monday)
 **Instructions from Alex:** WhatsApp enquiries, messages and proposals have been going unanswered, so he wants "a response system" that knows what Sabicars is and offers. It should reply even to proposals that are not about Sabicars' stock, and "get back to the admin incase it needs more clerification".
 - His answers: the number is 0805 506 5825 (the site's WhatsApp); alerts go to Alex, Christ D and the sales staff (Yazeed, Faruq, Marvelous); Instagram is still not back after the selfie check.
