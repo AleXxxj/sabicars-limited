@@ -7,6 +7,7 @@ import { CHAT_ALERT_EVERY_SECONDS, shouldAlertStaff } from "@/lib/assistant/sell
 import { openMessage, sealMessage } from "@/lib/assistant/vault";
 import type { StaffMember } from "@/lib/auth";
 import { vehicleTitle } from "@/lib/vehicle";
+import { sendText } from "@/lib/whatsapp";
 
 /**
  * The server side of a "Chat with seller" room: who may read it, what the
@@ -253,14 +254,26 @@ export async function releaseStaleRooms(now = new Date()): Promise<number> {
  */
 export async function staffReply(me: StaffMember, conversationId: string, text: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const [conversation] = await db
-    .select({ id: assistantConversations.id, mode: assistantConversations.mode })
+    .select({ id: assistantConversations.id, mode: assistantConversations.mode, channel: assistantConversations.channel, deviceId: assistantConversations.deviceId })
     .from(assistantConversations)
     .where(and(eq(assistantConversations.id, conversationId), eq(assistantConversations.dealerId, me.dealerId)))
     .limit(1);
   if (!conversation) return { ok: false, error: "That chat is not here any more." };
-  if (conversation.mode !== "seller") return { ok: false, error: "The buyer is talking to Sabi, not waiting for a person. Their phone is not listening for a reply here." };
+  const onWhatsApp = conversation.channel === "whatsapp" && conversation.deviceId?.startsWith("wa:");
+  // A WhatsApp chat is always reachable (within WhatsApp's 24 hours): a person may step in whether or not Sabi handed it over.
+  if (conversation.mode !== "seller" && !onWhatsApp) return { ok: false, error: "The buyer is talking to Sabi, not waiting for a person. Their phone is not listening for a reply here." };
+  let externalId: string | null = null;
+  if (onWhatsApp) {
+    try {
+      externalId = await sendText(conversation.deviceId!.slice(3), text);
+    } catch (e) {
+      const why = (e as Error).message;
+      // 131047: more than 24 hours since they last wrote. WhatsApp then allows only approved templates.
+      return { ok: false, error: /131047|24 hours|re-engagement/i.test(why) ? "It is more than 24 hours since they last wrote, so WhatsApp will not deliver a free reply. Call them on the number instead." : `WhatsApp did not deliver it: ${why}` };
+    }
+  }
   const now = new Date();
-  await db.insert(assistantMessages).values({ conversationId, role: "staff", content: sealMessage(text), staffId: me.id, createdAt: now });
+  await db.insert(assistantMessages).values({ conversationId, role: "staff", content: sealMessage(text), staffId: me.id, externalId, createdAt: now });
   await db
     .update(assistantConversations)
     .set({
@@ -268,6 +281,7 @@ export async function staffReply(me: StaffMember, conversationId: string, text: 
       awaitingSince: null,
       staffTypingAt: null,
       needsHuman: false,
+      ...(onWhatsApp ? { mode: "seller" } : {}),
       lastMessageAt: now,
       messageCount: sql`${assistantConversations.messageCount} + 1`,
     })

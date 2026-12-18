@@ -1151,6 +1151,13 @@ export const assistantConversations = pgTable(
      */
     deviceId: text("device_id"),
     /**
+     * Where the chat happens: "web" (the site's chat window) or "whatsapp"
+     * (Sabicars' WhatsApp number, through Meta's Cloud API). A WhatsApp chat's
+     * deviceId is "wa:" and the sender's number as Meta gives it: there the
+     * number is proven by WhatsApp itself, so it can name the person safely.
+     */
+    channel: text("channel").notNull().default("web"),
+    /**
      * "assistant": the buyer talks to Sabi. "seller": the buyer asked for the
      * team — people reply from the admin, and Sabi steps in only when nobody is
      * free within the typical wait (lib/assistant/seller.ts).
@@ -1175,6 +1182,7 @@ export const assistantConversations = pgTable(
     index("assistant_conversations_device_idx").on(t.deviceId, t.lastMessageAt).where(sql`${t.deviceId} IS NOT NULL`),
     index("assistant_conversations_awaiting_idx").on(t.dealerId, t.awaitingSince).where(sql`${t.awaitingSince} IS NOT NULL`),
     check("assistant_conversations_mode", sql`${t.mode} IN ('assistant', 'seller')`),
+    check("assistant_conversations_channel", sql`${t.channel} IN ('web', 'whatsapp')`),
   ],
 );
 
@@ -1191,10 +1199,13 @@ export const assistantMessages = pgTable(
     content: text("content").notNull(),
     /** Who on the team wrote a staff message, so the buyer sees a name. */
     staffId: uuid("staff_id").references(() => staff.id, { onDelete: "set null" }),
+    /** The channel's own id for the message (WhatsApp's wamid): Meta may deliver one twice, and it is answered once. */
+    externalId: text("external_id"),
     createdAt: createdAt(),
   },
   (t) => [
     index("assistant_messages_conversation_idx").on(t.conversationId, t.createdAt),
+    uniqueIndex("assistant_messages_external_idx").on(t.externalId).where(sql`${t.externalId} IS NOT NULL`),
     check("assistant_messages_role", sql`${t.role} IN ('user', 'assistant', 'staff')`),
   ],
 );
