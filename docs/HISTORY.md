@@ -14,8 +14,12 @@ Days before 8 November 2026 were reconstructed on 8 November from the saved Clau
 - The retry reached Meta's "confirm it's you with your passkey" screen. Identity checks are Alex's to do, so the work stopped there.
 **Ideas raised (not yet built):** none new.
 **Rejected or reversed:** putting the shop line in Accounts Center (Alex tried it; it would tie Sabicars' main line to a personal Facebook login).
-**Built and shipped:** nothing in code; the Meta business portfolio exists.
-**Open questions at the end of the day:** Alex confirms his phone (passkey, then SMS code) or uses the card option; then the developer sign-up is finished and the app "Sabicars WhatsApp" is created with Meta's test number; Christ D's email for his staff login.
+**Later the same day:**
+- Alex confirmed his own number in Accounts Center. The developer page still held the shop line from his first try and had sent a code there; it was switched to his own number, and the sign-up finished.
+- The app is called **Sabicars Messaging**: Meta refuses "WhatsApp" in app names. It sits in the Sabicars Limited portfolio, with Meta's free test number. Alex added his WhatsApp as a test recipient and saved the access token in `.env.local` himself (`WHATSAPP_API_TOKEN`).
+- Part 1 and most of Part 2 were built and tested on the local database, with sending replaced by a printout. A pretend dealer offering three Hummer 2 buses got a plain reply asking for the facts a manager needs, was handed to a person once he gave them, and then got the cheapest Hummer's real price, deposit and link. A message Meta delivered twice was answered once; a forged call was refused.
+**Built (committed, not pushed):** c0cb182: the `/api/whatsapp` webhook; Sabi on WhatsApp with rules for proposals and handover; staff replies from Admin, Conversations go out on WhatsApp; migration 0024 (two new columns); `npm run test:whatsapp`, 24 checks, in the build.
+**Open questions at the end of the day:** Alex copies the app secret into `.env.local` and the four WhatsApp settings into Vercel; his yes to run migration 0024 on the live database and push; then the webhook is set in Meta and tested from his phone. Later: a permanent token, the shop line through coexistence, business verification with CAC, Christ D's email for his staff login.
 
 ## 2026-12-14 (Monday)
 **Instructions from Alex:** WhatsApp enquiries, messages and proposals have been going unanswered, so he wants "a response system" that knows what Sabicars is and offers. It should reply even to proposals that are not about Sabicars' stock, and "get back to the admin incase it needs more clerification".
