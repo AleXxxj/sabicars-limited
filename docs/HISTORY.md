@@ -1339,4 +1339,6 @@ The audit left three "QA TEST" enquiries in the live inbox (SC-4AA440, SC-E8DE32
 - Which limit ran out (Usage page). The suspect is the 2-second chat polling; if so, make it lighter.
 - After payment: check sabicars.com, the admin and the WhatsApp line.
 
+**Resolved:** the account was already on Pro; the 4 December renewal charge had failed, so the invoice was overdue. Alex paid it, and the site came back: home, cars, admin login, health and the WhatsApp address all answer 200.
+
 Nothing built or shipped today.
