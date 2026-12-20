@@ -1326,3 +1326,17 @@ The audit left three "QA TEST" enquiries in the live inbox (SC-4AA440, SC-E8DE32
 **Built and shipped:** 
 - `CLAUDE.md` written in the backend repo (not committed; no commit in the record).
 **Open questions at the end of the day:** none
+
+## 2026-12-20
+
+**From Alex:** Vercel has paused the Sabicars project; how to pay and bring it back.
+
+**Found:** every page of sabicars.com answers `402 Payment required` / `DEPLOYMENT_DISABLED`. That comes from Vercel itself, in front of the app: the free Hobby account went over its monthly allowance. Code and database are untouched.
+
+**Decision:** move to Vercel Pro (about $20 a month) rather than wait for the monthly reset. Waiting could take weeks, and the free plan is for personal, non-business use only. Alex pays himself; Claude does not enter card details. A spend limit under Settings → Billing is advised.
+
+**Open questions:**
+- Which limit ran out (Usage page). The suspect is the 2-second chat polling; if so, make it lighter.
+- After payment: check sabicars.com, the admin and the WhatsApp line.
+
+Nothing built or shipped today.
