@@ -28,8 +28,15 @@ export interface ConnectedLine {
   display: string;
   /** The business name WhatsApp shows people, if Meta gave one. */
   name: string | null;
-  /** Sealed. */
+  /** Sealed. The token Meta's sign-up gave; it lasts 60 days. */
   token: string;
+  /**
+   * True once the site's permanent token (WHATSAPP_API_TOKEN, the "Sabi WhatsApp"
+   * system user's) can send as this number: then that one is used, and the 60-day
+   * token running out changes nothing. It can, once the owner assigns this
+   * WhatsApp account to that system user in Business settings.
+   */
+  usePermanentToken?: boolean;
   connectedAt: string;
   connectedBy: string;
   /** Meta's answer to "copy the contacts" and "copy the past chats", each asked once. */
@@ -81,6 +88,7 @@ export async function lineFor(phoneNumberId?: string): Promise<Line | null> {
   if (phoneNumberId && env?.phoneNumberId === phoneNumberId) return env;
   const own = await connectedLine().catch(() => null);
   if (own && (!phoneNumberId || own.phoneNumberId === phoneNumberId)) {
+    if (own.usePermanentToken && process.env.WHATSAPP_API_TOKEN) return { phoneNumberId: own.phoneNumberId, token: process.env.WHATSAPP_API_TOKEN };
     const token = openMessage(own.token);
     if (token && !token.startsWith("[sealed")) return { phoneNumberId: own.phoneNumberId, token };
   }
@@ -95,4 +103,12 @@ export async function ourPhoneNumberIds(): Promise<string[]> {
   const own = await connectedLine().catch(() => null);
   if (own) ids.add(own.phoneNumberId);
   return [...ids];
+}
+
+/** Whether the permanent token can act for this number: it reads the number's details with it. */
+export async function permanentTokenReaches(phoneNumberId: string): Promise<boolean> {
+  const token = process.env.WHATSAPP_API_TOKEN;
+  if (!token) return false;
+  const res = await fetch(`${GRAPH}/${phoneNumberId}?fields=id`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15_000) }).catch(() => null);
+  return Boolean(res?.ok);
 }

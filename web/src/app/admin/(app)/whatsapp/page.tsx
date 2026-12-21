@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ConnectWhatsApp } from "@/components/admin/ConnectWhatsApp";
+import { ConnectWhatsApp, UsePermanentToken } from "@/components/admin/ConnectWhatsApp";
 import { can, requireStaff } from "@/lib/auth";
 import { displayNumber, envLine } from "@/lib/whatsapp";
 import { connectedLine } from "@/lib/whatsapp-line";
@@ -40,6 +40,22 @@ export default async function WhatsAppPage() {
             <dt className="font-semibold text-text-primary">Connected</dt>
             <dd>
               {atTime(line.connectedAt)} by {line.connectedBy}
+            </dd>
+            <dt className="font-semibold text-text-primary">Sending key</dt>
+            <dd>
+              {line.usePermanentToken ? (
+                "Permanent: it never expires."
+              ) : (
+                <>
+                  <span className="text-accent-text">
+                    The sign-up&apos;s key, which stops on {atTime(new Date(new Date(line.connectedAt).getTime() + 60 * 86_400_000).toISOString())}.
+                  </span>{" "}
+                  In Meta Business settings, System users, Sabi WhatsApp, Assign assets: give it the new WhatsApp account with full control. Then:
+                  <div className="mt-3">
+                    <UsePermanentToken />
+                  </div>
+                </>
+              )}
             </dd>
             <dt className="font-semibold text-text-primary">Past chats</dt>
             <dd>

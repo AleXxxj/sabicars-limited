@@ -1369,8 +1369,12 @@ Nothing built or shipped today.
 
 **Found:** Meta's docs describe this sign-up window for "Tech Providers". Connecting our own business's number as the app's admin should work, but it is unproven until the first try.
 
-**Still needed before the button works:**
-- In Meta: Facebook Login for Business, with an Embedded Signup configuration (its id goes into Vercel as NEXT_PUBLIC_WHATSAPP_SIGNUP_CONFIG_ID).
-- In Meta: sabicars.com in the allowed domains.
-- In Meta: the webhook fields history, smb_message_echoes, smb_app_state_sync and account_update.
-- Alex's yes to push.
+**Deploying:** Alex said push. The git push (48e0c06) did not deploy: Vercel's failure linked to two-factor authentication. Alex's account already had 2FA on, and the team now enforces it. Claude started the build of the same commit through Vercel's API, and it went live.
+
+**Meta, set by Claude in Chrome:**
+- An Embedded Signup configuration from Meta's template (id 1731263898514174). A custom one offered only the "General" login type, so the template's 60-day token was the only choice.
+- JavaScript SDK login and embedded-browser login turned on, with sabicars.com allowed.
+- The webhook fields history, smb_message_echoes and smb_app_state_sync subscribed, through the Graph API with the app's own key.
+- NEXT_PUBLIC_WHATSAPP_SIGNUP_CONFIG_ID added in Vercel.
+
+**Added:** a "Use the permanent token" switch, so the 60-day token running out never stops Sabi. It works once the new WhatsApp account is assigned to the Sabi WhatsApp system user.

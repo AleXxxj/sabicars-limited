@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit } from "@/lib/audit";
 import { can, requireStaff } from "@/lib/auth";
-import { GRAPH, saveConnectedLine } from "@/lib/whatsapp-line";
+import { connectedLine, GRAPH, permanentTokenReaches, saveConnectedLine, updateConnectedLine } from "@/lib/whatsapp-line";
 
 /**
  * The second half of "Connect WhatsApp" in Admin. Meta's sign-up window has
@@ -126,7 +126,9 @@ export async function connectWhatsApp(raw: { code: string; wabaId: string; phone
     contactsSync = await sync("smb_app_state_sync");
     historySync = await sync("history");
   }
-  await saveConnectedLine({ ...base, contactsSync, historySync });
+  // The sign-up's token lasts 60 days; the permanent one is used as soon as it can reach the number.
+  const usePermanentToken = await permanentTokenReaches(phoneNumberId);
+  await saveConnectedLine({ ...base, contactsSync, historySync, usePermanentToken });
 
   await audit(me, "whatsapp_line", phoneNumberId, "connect", { number: base.display, waba: wabaId, contactsSync, historySync });
   revalidatePath("/admin/whatsapp");
@@ -134,4 +136,26 @@ export async function connectWhatsApp(raw: { code: string; wabaId: string; phone
     ok: true,
     message: `Connected ${base.display}. Sabi now answers messages to it. ${historySync.startsWith("asked") ? "Meta is copying the past chats; they appear in Conversations over the next minutes." : `Past chats: ${historySync}.`}`,
   };
+}
+
+/**
+ * After the owner assigns the new WhatsApp account to the "Sabi WhatsApp"
+ * system user: checks the permanent token reaches the number, and switches to
+ * it, so nothing stops when the sign-up's 60-day token runs out.
+ */
+export async function switchToPermanentToken(): Promise<ConnectResult> {
+  const me = await requireStaff();
+  if (!can.manageStaff(me)) return { ok: false, message: "Only the owner can change this." };
+  const line = await connectedLine(true);
+  if (!line) return { ok: false, message: "No number is connected yet." };
+  if (!(await permanentTokenReaches(line.phoneNumberId))) {
+    return {
+      ok: false,
+      message: "The permanent token cannot reach this number yet. In Business settings, System users, Sabi WhatsApp, Assign assets, give it the new WhatsApp account (full control), then try again.",
+    };
+  }
+  await updateConnectedLine({ usePermanentToken: true });
+  await audit(me, "whatsapp_line", line.phoneNumberId, "permanent_token", { usePermanentToken: [false, true] });
+  revalidatePath("/admin/whatsapp");
+  return { ok: true, message: "Done: Sabi now sends with the permanent token. It never expires." };
 }

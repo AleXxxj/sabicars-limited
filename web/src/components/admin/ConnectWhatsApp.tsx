@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { connectWhatsApp, type ConnectResult } from "@/lib/actions/whatsapp-connect";
+import { connectWhatsApp, switchToPermanentToken as switchToPermanent, type ConnectResult } from "@/lib/actions/whatsapp-connect";
 
 /**
  * The "Connect WhatsApp" button: opens Meta's own sign-up window (Embedded
@@ -119,6 +119,32 @@ export function ConnectWhatsApp({ appId, configId, connected }: { appId: string;
       </Button>
       {result && (
         <p role="status" className={`mt-4 max-w-2xl ${result.ok ? "text-success" : "text-danger"}`}>
+          {result.message}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The owner's button to move the connected number onto the token that never expires. */
+export function UsePermanentToken() {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<ConnectResult | null>(null);
+  return (
+    <div>
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setResult(await switchToPermanent().finally(() => setBusy(false)));
+        }}
+      >
+        {busy ? "Checking…" : "Use the permanent token"}
+      </Button>
+      {result && (
+        <p role="status" className={`mt-3 max-w-2xl ${result.ok ? "text-success" : "text-danger"}`}>
           {result.message}
         </p>
       )}
