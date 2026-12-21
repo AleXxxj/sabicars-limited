@@ -1342,3 +1342,22 @@ The audit left three "QA TEST" enquiries in the live inbox (SC-4AA440, SC-E8DE32
 **Resolved:** the account was already on Pro; the 4 December renewal charge had failed, so the invoice was overdue. Alex paid it, and the site came back: home, cars, admin login, health and the WhatsApp address all answer 200.
 
 Nothing built or shipped today.
+
+## 2026-12-21
+
+**From Alex:**
+- Add another person's number to the WhatsApp test line, so they can try Sabi. Claude opened the recipient list in Meta. Two numbers are already on it, so three places are free.
+- Connect the Sabicars line so Sabi can reply to all previous chats.
+
+**Explained:**
+- Coexistence connects 0805 506 5825 while the WhatsApp Business app keeps working. It needs the shop phone, and an Embedded Signup button that has to be built in the admin. Meta can copy up to 6 months of past chats, once, at setup.
+- Nigeria's eligibility for coexistence isn't confirmed by Meta. We find out on the first try.
+- Old chats can't all be answered. WhatsApp allows free replies only within 24 hours of the customer's last message. Anything older needs a paid, pre-approved template, and a mass send risks getting the shop line restricted.
+
+**Proposed:**
+- Sabi answers every new message from connection day.
+- Staff send one approved follow-up message to the old chats that matter, chosen one by one.
+
+**Open question:** may Claude build the "Connect WhatsApp" admin button and the import of past chats?
+
+Nothing built or shipped today.
