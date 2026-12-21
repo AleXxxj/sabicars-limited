@@ -12,7 +12,8 @@ import { PHONE_IN_TEXT, summariseConversation } from "@/lib/assistant/summarise"
 import { openMessage, sealMessage } from "@/lib/assistant/vault";
 import { sabicarsDealerId } from "@/lib/leads";
 import { siteUrl } from "@/lib/site";
-import { displayNumber, markReadAndTyping, sendText, type Inbound } from "@/lib/whatsapp";
+import { displayNumber, markReadAndTyping, sendText, type Echo, type Inbound, type PastThread } from "@/lib/whatsapp";
+import { lineFor, updateConnectedLine, connectedLine } from "@/lib/whatsapp-line";
 import { forWhatsApp, takeHandover } from "@/lib/assistant/whatsapp-text";
 
 /**
@@ -94,7 +95,7 @@ async function alertTeam(conversationId: string, dealerId: string, who: string, 
 }
 
 /** The conversation this number is in: the one from the last day, or a new one. */
-async function conversationFor(dealerId: string, msg: Inbound) {
+async function conversationFor(dealerId: string, msg: Pick<Inbound, "from" | "at" | "name">) {
   const deviceId = `wa:${msg.from}`;
   const since = new Date(msg.at.getTime() - SAME_CHAT_HOURS * 3_600_000);
   const [open] = await db
@@ -166,7 +167,12 @@ export async function answerWhatsApp(msg: Inbound): Promise<void> {
     return;
   }
 
-  void markReadAndTyping(msg.id);
+  const line = await lineFor(msg.phoneNumberId);
+  if (!line) {
+    await alertTeam(room.id, dealerId, who, ["Sabi cannot send from this number, a person must reply"], msg.text);
+    return;
+  }
+  void markReadAndTyping(msg.id, line);
 
   const { text: knowledgeText, bySlug } = await knowledge();
   const rows = await db
@@ -199,7 +205,7 @@ export async function answerWhatsApp(msg: Inbound): Promise<void> {
   const out = forWhatsApp(withoutHandover, bySlug, siteUrl());
 
   if (out) {
-    const sentId = await sendText(msg.from, out);
+    const sentId = await sendText(msg.from, out, line);
     const at = new Date();
     await db.insert(assistantMessages).values({ conversationId: room.id, role: "assistant", content: sealMessage(raw), externalId: sentId, createdAt: at });
     await db
@@ -220,4 +226,104 @@ export async function answerWhatsApp(msg: Inbound): Promise<void> {
   if (reasons.length || PHONE_IN_TEXT.test(msg.text) || /@/.test(msg.text) || rows.length % 4 === 0) {
     await summariseConversation(room.id, null).catch((e) => console.error("[whatsapp] summarising failed", e));
   }
+}
+
+/**
+ * A message the team typed on the shop phone (the WhatsApp Business app),
+ * after the number was connected. It is saved in the chat as the team's, and
+ * Sabi keeps quiet in that chat while a person is in it, as it does for a
+ * reply from Admin: two voices answering at once would confuse the buyer.
+ */
+export async function recordEcho(echo: Echo): Promise<void> {
+  const dealerId = await sabicarsDealerId();
+  const room = await conversationFor(dealerId, { from: echo.to, at: echo.at, name: null });
+  const inserted = await db
+    .insert(assistantMessages)
+    .values({ conversationId: room.id, role: "staff", content: sealMessage(echo.text), externalId: echo.id, createdAt: echo.at })
+    .onConflictDoNothing()
+    .returning({ id: assistantMessages.id });
+  if (!inserted.length) return;
+  await db
+    .update(assistantConversations)
+    .set({
+      mode: "seller",
+      lastStaffAt: echo.at,
+      awaitingSince: null,
+      needsHuman: false,
+      lastMessageAt: echo.at,
+      messageCount: sql`${assistantConversations.messageCount} + 1`,
+    })
+    .where(eq(assistantConversations.id, room.id));
+}
+
+/** The label a copied past chat carries in Admin, so it is never mistaken for one Sabi had. */
+const PAST_LABEL = "Past WhatsApp chat";
+
+/**
+ * Past chats from the shop phone, as Meta copies them over after the number
+ * is connected (it sends them in parts, and may send a part twice). Each
+ * number gets one conversation holding its past messages. Nobody is alerted
+ * and Sabi does not answer them: they are there for the team to read, and to
+ * choose who is worth a follow-up.
+ */
+export async function importPastChats(threads: PastThread[]): Promise<number> {
+  if (!threads.length) return 0;
+  const dealerId = await sabicarsDealerId();
+  let added = 0;
+  for (const t of threads) {
+    const deviceId = `wa:${t.waId}`;
+    const [existing] = await db
+      .select({ id: assistantConversations.id })
+      .from(assistantConversations)
+      .where(
+        and(
+          eq(assistantConversations.dealerId, dealerId),
+          eq(assistantConversations.deviceId, deviceId),
+          eq(assistantConversations.channel, "whatsapp"),
+          sql`${assistantConversations.landingPath} LIKE ${`${PAST_LABEL}%`}`,
+        ),
+      )
+      .limit(1);
+    const sorted = [...t.messages].sort((a, b) => a.at.getTime() - b.at.getTime());
+    const first = sorted[0].at;
+    const last = sorted.at(-1)!.at;
+    // When the team last wrote from the phone: if that was minutes ago, Sabi stays out of the chat as it would after an Admin reply.
+    const teamLast = sorted.filter((m) => !m.fromThem).at(-1)?.at ?? null;
+    const id =
+      existing?.id ??
+      (
+        await db
+          .insert(assistantConversations)
+          .values({ dealerId, channel: "whatsapp", deviceId, landingPath: `${PAST_LABEL} · ${displayNumber(t.waId)}`, mode: "assistant", createdAt: first, lastMessageAt: last })
+          .returning({ id: assistantConversations.id })
+      )[0].id;
+    const rows = await db
+      .insert(assistantMessages)
+      .values(sorted.map((m) => ({ conversationId: id, role: m.fromThem ? "user" : "staff", content: sealMessage(m.text), externalId: m.id, createdAt: m.at })))
+      .onConflictDoNothing()
+      .returning({ id: assistantMessages.id });
+    if (!rows.length) continue;
+    added += rows.length;
+    await db
+      .update(assistantConversations)
+      .set({
+        messageCount: sql`${assistantConversations.messageCount} + ${rows.length}`,
+        lastMessageAt: sql`GREATEST(${assistantConversations.lastMessageAt}, ${last.toISOString()}::timestamptz)`,
+        createdAt: sql`LEAST(${assistantConversations.createdAt}, ${first.toISOString()}::timestamptz)`,
+        ...(teamLast ? { lastStaffAt: sql`GREATEST(${assistantConversations.lastStaffAt}, ${teamLast.toISOString()}::timestamptz)` } : {}),
+      })
+      .where(eq(assistantConversations.id, id));
+  }
+  return added;
+}
+
+/** Keeps count, on the WhatsApp page in Admin, of how much of the past Meta has sent. */
+export async function notePastChats(added: number, progress: number | null, declined: boolean): Promise<void> {
+  const line = await connectedLine(true);
+  if (!line) return;
+  await updateConnectedLine({
+    pastChatsImported: (line.pastChatsImported ?? 0) + added,
+    ...(progress === 100 ? { historyDone: true } : {}),
+    ...(declined ? { historyDeclined: true } : {}),
+  });
 }

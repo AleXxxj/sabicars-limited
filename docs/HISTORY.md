@@ -1358,6 +1358,19 @@ Nothing built or shipped today.
 - Sabi answers every new message from connection day.
 - Staff send one approved follow-up message to the old chats that matter, chosen one by one.
 
-**Open question:** may Claude build the "Connect WhatsApp" admin button and the import of past chats?
+**Decision:** Alex said yes, build the Connect WhatsApp button.
 
-Nothing built or shipped today.
+**Built (not yet pushed):**
+- A new owner-only page, Admin → WhatsApp. It shows which number Sabi answers, and has a "Connect Sabicars WhatsApp" button that opens Meta's sign-up window for a number that stays on the WhatsApp Business app.
+- The server swaps Meta's one-time code for a token, makes Meta send that number's messages to us, and saves the number with its token sealed. It then asks Meta, once, to copy the phone's contacts and past chats.
+- After connecting, messages typed on the shop phone are saved as the team's, and Sabi keeps quiet in that chat. Past chats are copied into Conversations as "Past WhatsApp chat", for reading, never answered by Sabi.
+- The test number keeps working alongside.
+- 11 new checks in the WhatsApp gate (35 in all); the full build passes.
+
+**Found:** Meta's docs describe this sign-up window for "Tech Providers". Connecting our own business's number as the app's admin should work, but it is unproven until the first try.
+
+**Still needed before the button works:**
+- In Meta: Facebook Login for Business, with an Embedded Signup configuration (its id goes into Vercel as NEXT_PUBLIC_WHATSAPP_SIGNUP_CONFIG_ID).
+- In Meta: sabicars.com in the allowed domains.
+- In Meta: the webhook fields history, smb_message_echoes, smb_app_state_sync and account_update.
+- Alex's yes to push.

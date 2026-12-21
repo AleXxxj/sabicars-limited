@@ -8,6 +8,7 @@ import { openMessage, sealMessage } from "@/lib/assistant/vault";
 import type { StaffMember } from "@/lib/auth";
 import { vehicleTitle } from "@/lib/vehicle";
 import { sendText } from "@/lib/whatsapp";
+import { lineFor } from "@/lib/whatsapp-line";
 
 /**
  * The server side of a "Chat with seller" room: who may read it, what the
@@ -265,7 +266,7 @@ export async function staffReply(me: StaffMember, conversationId: string, text: 
   let externalId: string | null = null;
   if (onWhatsApp) {
     try {
-      externalId = await sendText(conversation.deviceId!.slice(3), text);
+      externalId = await sendText(conversation.deviceId!.slice(3), text, await lineFor());
     } catch (e) {
       const why = (e as Error).message;
       // 131047: more than 24 hours since they last wrote. WhatsApp then allows only approved templates.

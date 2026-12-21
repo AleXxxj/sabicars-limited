@@ -2,12 +2,14 @@
  * The WhatsApp line's rules, proven without Meta or a database:
  * a forged call is refused, receipts are not messages, a voice note is named,
  * links and bold become WhatsApp's own, a car the model invented is never
- * sent, and a handover never reaches the person's phone.
+ * sent, and a handover never reaches the person's phone. Once the shop number is
+ * connected: a message typed on the shop phone is read as the team's, and
+ * past chats are read in the right direction.
  *
  *   npx tsx scripts/verify-whatsapp.ts
  */
 import { createHmac } from "node:crypto";
-import { displayNumber, inboundMessages, signatureValid, toWhatsAppMarks } from "../src/lib/whatsapp";
+import { displayNumber, echoMessages, inboundMessages, pastChats, signatureValid, toWhatsAppMarks } from "../src/lib/whatsapp";
 import { forWhatsApp, takeHandover } from "../src/lib/assistant/whatsapp-text";
 import type { VehicleWithCover } from "../src/lib/repositories/vehicles";
 
@@ -78,6 +80,48 @@ check("a directive for a car not in stock leaves nothing behind", forWhatsApp("[
 const h = takeHandover("Thanks, a manager will reply here.\n[[handover: proposal, bus supply]]");
 check("a handover is taken out of the reply", !h.text.includes("handover") && h.reasons[0] === "proposal, bus supply", h);
 check("a bare handover still has a reason", takeHandover("ok [[handover]]").reasons[0] === "needs a person");
+
+console.log("The shop phone, once connected");
+const change = (field: string, value: Record<string, unknown>, phoneId = "222") => ({
+  object: "whatsapp_business_account",
+  entry: [{ changes: [{ field, value: { messaging_product: "whatsapp", metadata: { phone_number_id: phoneId, display_phone_number: "2348055065825" }, ...value } }] }],
+});
+check("both numbers are listened to", inboundMessages(call([{ id: "w9", from: "2348012345678", type: "text", text: { body: "hi" } }], "222"), ["111", "222"])[0]?.phoneNumberId === "222");
+const echo = echoMessages(change("smb_message_echoes", { message_echoes: [{ id: "e1", from: "2348055065825", to: "2348012345678", timestamp: "1797600000", type: "text", text: { body: "Yes, come by 2pm" } }] }), ["222"]);
+check("a message typed on the shop phone is read as the team's", echo.length === 1 && echo[0].to === "2348012345678" && echo[0].text === "Yes, come by 2pm", echo);
+check("an edit or deletion on the phone is not a new message", echoMessages(change("smb_message_echoes", { message_echoes: [{ id: "e2", to: "2348012345678", type: "revoke" }] }), ["222"]).length === 0);
+check("an echo is not mistaken for a buyer's message", inboundMessages(change("smb_message_echoes", { message_echoes: [{ id: "e1", to: "2348012345678", type: "text", text: { body: "x" } }] }), ["222"]).length === 0);
+check("another number's echoes are ignored", echoMessages(change("smb_message_echoes", { message_echoes: [{ id: "e3", to: "2348012345678", type: "text", text: { body: "x" } }] }, "999"), ["222"]).length === 0);
+
+const history = pastChats(
+  change("history", {
+    history: [
+      {
+        metadata: { phase: 0, chunk_order: 1, progress: 55 },
+        threads: [
+          {
+            id: "2348012345678",
+            context: { wa_id: "2348012345678" },
+            messages: [
+              { id: "h1", from: "2348012345678", from_user_id: "NG.1", timestamp: "1797000000", type: "text", text: { body: "Is the Hummer 2 still there?" } },
+              { id: "h2", from: "2348055065825", timestamp: "1797000100", type: "text", text: { body: "Yes it is" } },
+              { id: "h3", from: "2348012345678", from_user_id: "NG.1", timestamp: "1797000200", type: "media_placeholder" },
+            ],
+          },
+          { id: "x", context: { user_id: "NG.2" }, messages: [{ id: "h4", from_user_id: "NG.2", type: "text", text: { body: "no number" } }] },
+        ],
+      },
+    ],
+  }),
+  ["222"],
+);
+const thread = history.threads[0];
+check("a past chat is read with its number", history.threads.length === 1 && thread.waId === "2348012345678", history);
+check("who wrote each past message is kept", thread?.messages[0].fromThem === true && thread?.messages[1].fromThem === false, thread);
+check("a past photo is named, not lost", thread?.messages[2].text === "[They sent a photo or file]", thread?.messages[2]);
+check("how far Meta has got is read", history.progress === 55 && !history.declined, history);
+check("a past chat with no number is left out", !history.threads.some((t) => t.messages.some((m) => m.id === "h4")));
+check("history declined at sign-up is noticed", pastChats(change("history", { history: [{ errors: [{ code: 2593109 }] }] }), ["222"]).declined);
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

@@ -22,6 +22,7 @@ const SECTIONS: { href: string; label: string; roles: StaffMember["role"][] }[] 
   { href: "/admin/partners", label: "Partners", roles: ["owner", "manager"] },
   { href: "/admin/payouts", label: "Payouts", roles: ["owner", "manager"] },
   { href: "/admin/staff", label: "Staff", roles: ["owner", "manager"] },
+  { href: "/admin/whatsapp", label: "WhatsApp", roles: ["owner"] },
   { href: "/admin/status", label: "System status", roles: ["owner", "manager"] },
 ];
 
