@@ -4,6 +4,15 @@ One section per working day, newest first. Each records what Alex John asked for
 
 Days before 8 November 2026 were reconstructed on 8 November from the saved Claude Code transcripts and the commit history; from 8 November on, the day's entry is written at the end of the day (a Claude Code hook refuses to end a day with commits until it is).
 
+## 2026-12-22 (Tuesday)
+**Instructions from Alex:** "i want to verify the payaza, ill signup on chrome".
+- Opened Payaza's business sign-up page (business.payaza.africa/signup) in Chrome. Alex fills it in himself: terms, password and codes are his.
+- Told Alex what to use (Sabicars Limited, RC 1560100, sabicars.com, a business email he can read) and what verification will ask for: CAC certificate and status report, MEMART, directors' IDs and BVNs, proof of the business address, and a payout account in the company's name.
+- Questions for Payaza, still unanswered by its documents: can overseas buyers pay by card in US dollars, does it settle in dollars or naira, what is the largest single payment, and are USD virtual accounts open to us.
+**Decided:** building starts on Payaza's test keys, which usually work before the business is verified; only live keys wait for approval. Alex puts `PAYAZA_PUBLIC_KEY` and `PAYAZA_SECRET_KEY` in `web/.env.local` himself.
+**Built:** nothing today (no commits).
+**Open:** Payaza sign-up and verification; the test keys; Payaza's answers on dollars and limits; who sets the dollar rate; the 2026-12-20 and 2026-12-21 entries sit at the end of this file instead of the top.
+
 ## 2026-12-18 (Friday)
 **Instructions from Alex:** signed in to Meta in Chrome so the WhatsApp setup could start; then "yes, create" for the business portfolio and the developer app; later "i want to re try" the phone check.
 **Decisions and why:**
