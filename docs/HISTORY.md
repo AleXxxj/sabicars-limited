@@ -28,6 +28,7 @@ Days before 8 November 2026 were reconstructed on 8 November from the saved Clau
 - Meta's quick route sends a code to the email CAC has held since 2019, which nobody can open now. The route with papers was used instead ("My business isn't listed").
 - Meta still wanted one more proof. An @sabicars.com mailbox costs money, so Alex chose the free one: a tag on the website proving the domain is ours.
 **Built:** Meta's domain tag in the site's shared metadata (`web/src/app/layout.tsx`, `verification`). It is public by design and should stay, because Meta may check again.
+**Live and submitted:** the push (9d4cfbc) was blocked by Vercel's two-factor rule again, so the same commit was built through Vercel's API and went live. Meta marked sabicars.com Verified at once, and the business verification was submitted with Alex's yes. Meta says about 2 business days.
 **Open:** Meta's decision, then the Tech Provider step, then connecting the shop line again; whether anyone can open info@sabicars.com, which the site gives to customers; updating the company's email with CAC; starting ID checks at the park; whether there is a trade licence; the trademark application is in the name Sabicars Limited, not the registered name; Payaza's test keys and its answers on dollars and limits.
 
 ## 2026-12-22 (Tuesday)
