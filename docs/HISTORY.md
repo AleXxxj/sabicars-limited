@@ -22,8 +22,13 @@ Days before 8 November 2026 were reconstructed on 8 November from the saved Clau
 - The developer guide offers USD virtual accounts, set up per verified customer and not instantly.
 - Not published: the largest single payment, whether USD is paid out in dollars or naira and at whose rate, the USD account's fee, and the countries it accepts.
 - Paystack, already on the site, lists USD cards at 3.9% and pays out in dollars to a Zenith Bank USD domiciliary account. Worth comparing before building Payaza.
-**Built:** no code today.
-**Open:** proof of address for the directors; approving the AML policy, naming a Compliance Officer and starting ID checks; whether there is a trade licence; the trademark application is in the name Sabicars Limited, not the registered name; Payaza's test keys and its answers on dollars and limits.
+**Afternoon, Payaza:** the directors read and signed the AML policy, the questionnaire and the board resolution; the application was submitted with Alex's yes, and both owners passed their own ID checks. Payaza then asked for some documents again without naming them, and its support team is reviewing. "Send for verification" stays untouched until they answer.
+**Afternoon, WhatsApp:** connecting the shop line failed on the first try, most likely because Meta's sign-up window for a number on the phone app is for verified Tech Providers. So Meta's business verification comes first.
+- The CAC certificate spells the name "SABICARS .COM LIMITED", with a space before .COM. Meta's record matches that spelling.
+- Meta's quick route sends a code to the email CAC has held since 2019, which nobody can open now. The route with papers was used instead ("My business isn't listed").
+- Meta still wanted one more proof. An @sabicars.com mailbox costs money, so Alex chose the free one: a tag on the website proving the domain is ours.
+**Built:** Meta's domain tag in the site's shared metadata (`web/src/app/layout.tsx`, `verification`). It is public by design and should stay, because Meta may check again.
+**Open:** Meta's decision, then the Tech Provider step, then connecting the shop line again; whether anyone can open info@sabicars.com, which the site gives to customers; updating the company's email with CAC; starting ID checks at the park; whether there is a trade licence; the trademark application is in the name Sabicars Limited, not the registered name; Payaza's test keys and its answers on dollars and limits.
 
 ## 2026-12-22 (Tuesday)
 **Instructions from Alex:** "i want to verify the payaza, ill signup on chrome".
