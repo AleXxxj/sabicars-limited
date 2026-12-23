@@ -17,6 +17,11 @@ Days before 8 November 2026 were reconstructed on 8 November from the saved Clau
 **Later the same day:** Alex confirmed the company is registered with SCUML, that staff do not check buyers' ID today, and asked for the AML policy to be drafted.
 - Read the 2022 Money Laundering Act itself: automotive dealers are covered by name, and must identify a customer before a transaction above US$1,000. So the ID gap at the park is a legal one, not only a Payaza question.
 - A two-page policy was drafted outside the repo for the directors to approve. The Payaza answers that depend on it stay blank until it is approved and in use.
+**Payaza's public answers on dollar payments (researched for Alex):**
+- International cards cost 5.5%, with no cap shown. USD collections settle in T+3 to T+5. The business carries chargebacks, and fees are not returned on refunds or disputes. Settlement goes only to an account in the verified company name.
+- The developer guide offers USD virtual accounts, set up per verified customer and not instantly.
+- Not published: the largest single payment, whether USD is paid out in dollars or naira and at whose rate, the USD account's fee, and the countries it accepts.
+- Paystack, already on the site, lists USD cards at 3.9% and pays out in dollars to a Zenith Bank USD domiciliary account. Worth comparing before building Payaza.
 **Built:** no code today.
 **Open:** proof of address for the directors; approving the AML policy, naming a Compliance Officer and starting ID checks; whether there is a trade licence; the trademark application is in the name Sabicars Limited, not the registered name; Payaza's test keys and its answers on dollars and limits.
 
