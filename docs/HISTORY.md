@@ -4,6 +4,19 @@ One section per working day, newest first. Each records what Alex John asked for
 
 Days before 8 November 2026 were reconstructed on 8 November from the saved Claude Code transcripts and the commit history; from 8 November on, the day's entry is written at the end of the day (a Claude Code hook refuses to end a day with commits until it is).
 
+## 2026-12-23 (Wednesday)
+**Instructions from Alex:** help fill in and submit Payaza's due diligence questionnaire, part of the business verification.
+- Alex sent company papers and answers. None of the personal details are recorded here, because this repo is public.
+- A part-filled draft was made outside the repo. It holds only answers Alex gave or that are known; the rest is left blank.
+**Decided:**
+- The form is a signed legal declaration, so nothing is guessed. The anti-money-laundering (AML) questions stay blank until Alex says what the business really does.
+- A director reads, signs and dates the finished form himself. It is uploaded only after Alex says yes.
+- Checked in the code: the site does not collect a BVN or ID, and tells buyers never to send one.
+**Found:** the CAC certificate says SABICARS.COM LIMITED (Alex, 2026-12-22), while the site footer and privacy page say "Sabicars Limited".
+**Proposed (waiting on Alex):** a short written AML policy for the directors to review and approve; correcting the legal name on the site.
+**Built:** no code today.
+**Open:** date of incorporation; proof of address for the directors; whether there is a SCUML certificate; what ID checks staff make at the park; which outside people do company work; Payaza's test keys and its answers on dollars and limits.
+
 ## 2026-12-22 (Tuesday)
 **Instructions from Alex:** "i want to verify the payaza, ill signup on chrome".
 - Opened Payaza's business sign-up page (business.payaza.africa/signup) in Chrome. Alex fills it in himself: terms, password and codes are his.
