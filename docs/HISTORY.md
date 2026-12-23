@@ -14,8 +14,11 @@ Days before 8 November 2026 were reconstructed on 8 November from the saved Clau
 - Checked in the code: the site does not collect a BVN or ID, and tells buyers never to send one.
 **Found:** the CAC certificate says SABICARS.COM LIMITED (Alex, 2026-12-22), while the site footer and privacy page say "Sabicars Limited".
 **Proposed (waiting on Alex):** a short written AML policy for the directors to review and approve; correcting the legal name on the site.
+**Later the same day:** Alex confirmed the company is registered with SCUML, that staff do not check buyers' ID today, and asked for the AML policy to be drafted.
+- Read the 2022 Money Laundering Act itself: automotive dealers are covered by name, and must identify a customer before a transaction above US$1,000. So the ID gap at the park is a legal one, not only a Payaza question.
+- A two-page policy was drafted outside the repo for the directors to approve. The Payaza answers that depend on it stay blank until it is approved and in use.
 **Built:** no code today.
-**Open:** date of incorporation; proof of address for the directors; whether there is a SCUML certificate; what ID checks staff make at the park; which outside people do company work; Payaza's test keys and its answers on dollars and limits.
+**Open:** proof of address for the directors; approving the AML policy, naming a Compliance Officer and starting ID checks; whether there is a trade licence; the trademark application is in the name Sabicars Limited, not the registered name; Payaza's test keys and its answers on dollars and limits.
 
 ## 2026-12-22 (Tuesday)
 **Instructions from Alex:** "i want to verify the payaza, ill signup on chrome".
