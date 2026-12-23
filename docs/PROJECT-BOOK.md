@@ -49,7 +49,7 @@ On switch day only two DNS records change (see `docs/LAUNCH.md`, part B). The ol
 | **GitHub Actions** | Runs the two workflows: the deploy walkthrough and the end-to-end money paths. | Changes ship untested. | github.com → repo → Actions; secrets under Settings → Secrets and variables. | Free for a public repo. |
 | **Google Play** | Lists the Android app (`android/`), a shell that opens the website full screen. | No app in the store; the website itself is unaffected. | play.google.com/console, an organisation account in Sabicars Limited's name (needs a D-U-N-S number). Steps in `docs/PLAY-STORE.md`. | US$25 once. |
 
-DNS for `sabicars.com` is at GoDaddy; email (MX) runs on Google Workspace.
+DNS for `sabicars.com` is at GoDaddy; email (MX) runs on Google Workspace. Since 23 December 2026 the site shows sabicarslimited@gmail.com instead of info@sabicars.com, until that mailbox is confirmed open (`site.email` in `web/src/lib/site.ts`).
 
 ## 4. The folder map
 

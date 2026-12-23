@@ -31,7 +31,7 @@ export const site = {
   legalName: "Sabicars Limited",
   rcNumber: "1560100",
   tagline: "Luxury Auto · Lagos",
-  /** The dealer's own domain: its email, and the stable identifiers in calendar invites. */
+  /** The dealer's own domain, and the stable identifiers in calendar invites. */
   domain: DOMAIN,
 
   /**
@@ -83,11 +83,12 @@ export const site = {
   whatsapp: { e164: "+2348055065825", display: "0805 506 5825" },
 
   /**
-   * sabicars.com has mail servers (Google Workspace). sabicars.ng has no MX
-   * record at all, so the info@sabicars.ng address printed across the legacy
-   * site cannot receive mail.
+   * The address customers write to, and where replies to our emails go. A Gmail
+   * the team reads, for now (Alex, 2026-12-23): nobody could confirm that
+   * info@sabicars.com is opened. Put `info@${DOMAIN}` back once it is.
+   * Sending is separate: that address is RESEND_FROM_EMAIL.
    */
-  email: `info@${DOMAIN}`,
+  email: "sabicarslimited@gmail.com",
 
   social: {
     instagram: `https://instagram.com/${INSTAGRAM}`,
