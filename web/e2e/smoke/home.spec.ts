@@ -249,7 +249,7 @@ test.describe("Home", () => {
     await page.goto("/");
     const footer = page.getByRole("contentinfo");
     // \s: the RC number is held to its "RC" by a no-break space.
-    await expect(footer, "the footer does not name the company and its RC number").toContainText(/Sabicars Limited · CAC RC\s\d+/);
+    await expect(footer, "the footer does not name the company and its RC number").toContainText(/SABICARS\.COM LIMITED · CAC RC\s\d+/);
     await expect(footer.getByRole("link", { name: "Privacy notice" }), "the privacy notice is not in the footer").toHaveAttribute("href", "/privacy");
     // Once on any screen: in Quick links on a wide one, in the bottom line on a phone.
     const contact = footer.getByRole("link", { name: "Contact", exact: true }).filter({ visible: true });

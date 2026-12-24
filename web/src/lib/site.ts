@@ -27,8 +27,10 @@ const TIKTOK = "sabi.cars";
 const MAP_QUERY = "Sabicars+Autos+Amazing+Grace+Shopping+Complex+Alhaji+Ede+Bus+Stop+Km+13+Igando+Lagos+100267";
 
 export const site = {
+  /** What buyers call the business: headings, the site name search engines show, link previews. */
   name: "Sabicars",
-  legalName: "Sabicars Limited",
+  /** The name on the CAC register, letter for letter. Payment companies and Meta compare it: use it beside the RC number and in legal text. */
+  legalName: "SABICARS.COM LIMITED",
   rcNumber: "1560100",
   tagline: "Luxury Auto · Lagos",
   /** The dealer's own domain, and the stable identifiers in calendar invites. */
@@ -119,7 +121,7 @@ export function siteUrl(): string {
 type OpenGraph = NonNullable<Metadata["openGraph"]>;
 
 /** The preview image for a page that has no photo of its own (app/opengraph-image.png). */
-const SHARE_IMAGE = { url: "/opengraph-image.png", width: 1200, height: 630, type: "image/png", alt: site.legalName };
+const SHARE_IMAGE = { url: "/opengraph-image.png", width: 1200, height: 630, type: "image/png", alt: site.name };
 
 /**
  * A page's address for search engines and for link previews, which must agree.
@@ -135,7 +137,7 @@ export function pageAddress(path: string, openGraph: OpenGraph = {}): Pick<Metad
   return {
     alternates: { canonical: path },
     openGraph: {
-      siteName: site.legalName,
+      siteName: site.name,
       locale: "en_NG",
       type: "website",
       ...openGraph,

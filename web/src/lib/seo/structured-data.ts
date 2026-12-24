@@ -26,7 +26,8 @@ export function dealerJsonLd() {
   return {
     "@type": "AutoDealer",
     "@id": `${siteUrl()}/#dealer`,
-    name: site.legalName,
+    name: site.name,
+    legalName: site.legalName,
     url: siteUrl(),
     telephone: site.phones[0].e164,
     email: site.email,

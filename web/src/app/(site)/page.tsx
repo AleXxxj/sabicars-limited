@@ -251,7 +251,7 @@ export default async function Home() {
         dangerouslySetInnerHTML={{
           __html: jsonLdScript({
             "@context": "https://schema.org",
-            "@graph": [dealerJsonLd(), { "@type": "WebSite", "@id": `${siteUrl()}/#website`, url: siteUrl(), name: site.legalName, publisher: { "@id": `${siteUrl()}/#dealer` } }],
+            "@graph": [dealerJsonLd(), { "@type": "WebSite", "@id": `${siteUrl()}/#website`, url: siteUrl(), name: site.name, publisher: { "@id": `${siteUrl()}/#dealer` } }],
           }),
         }}
       />

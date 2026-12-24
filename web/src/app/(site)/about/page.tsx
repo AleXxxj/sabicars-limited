@@ -55,7 +55,7 @@ export default async function AboutPage() {
     <>
       <PageIntro eyebrow="About Sabicars" title="A dealer that tells the truth about what it sells.">
         <p>
-          Ccristian Dee started {site.legalName} with one simple belief: Nigerian car buyers deserve dealers who tell the truth about
+          Ccristian Dee started {site.name} with one simple belief: Nigerian car buyers deserve dealers who tell the truth about
           what they sell.
         </p>
       </PageIntro>
@@ -63,7 +63,7 @@ export default async function AboutPage() {
       <section className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:px-10 md:py-28 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
         <ScrollReveal className="lg:sticky lg:top-28">
           <div className="relative aspect-[4/5] overflow-hidden bg-surface-2">
-            <Image src="/founder.jpg" alt={`Ccristian Dee, founder of ${site.legalName}`} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover object-[60%_center]" />
+            <Image src="/founder.jpg" alt={`Ccristian Dee, founder of ${site.name}`} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover object-[60%_center]" />
           </div>
           <p className="mt-4 font-medium">Ccristian Dee</p>
           <p className="text-sm text-text-muted">Born Prince Emmanuel Abisoye · Founder &amp; CEO</p>

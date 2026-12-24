@@ -22,8 +22,8 @@ export const metadata: Metadata = {
   },
   description:
     `${site.legalName} (RC ${site.rcNumber}) sells Toyota Hiace Hummer buses, luxury cars, SUVs and trucks from Lagos — with fleet supply and the 40% Drive Plan financed by Autochek.`,
-  applicationName: site.legalName,
-  openGraph: { siteName: site.legalName, type: "website", locale: "en_NG" },
+  applicationName: site.name,
+  openGraph: { siteName: site.name, type: "website", locale: "en_NG" },
   /** Proves to Meta that the company owns this domain (business verification, WhatsApp). Public by design; keep it, Meta checks again. */
   verification: { other: { "facebook-domain-verification": "1z5bviaxefd8twpos8r1k6z489tzfe" } },
 };
