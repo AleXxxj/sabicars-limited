@@ -8,9 +8,9 @@ import { pageAddress } from "@/lib/site";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Buying guides — buying, financing and running a vehicle in Nigeria",
+  title: "Car buying guides for Nigeria: SUVs, Hummer buses and prices",
   description:
-    "Straight answers about buying, financing and running a vehicle in Nigeria, from people who sell them every day: buyer's guides, the 40% Drive Plan, inspections and the Toyota Hiace Hummer bus.",
+    "Which SUV to buy, what ₦5 million can get you, the Hummer bus, inspections and paying monthly. Car guides from people who sell cars in Lagos every day.",
   ...pageAddress("/blog"),
 };
 

@@ -13,7 +13,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: "Straight answers for car buyers in Lagos",
   description:
-    "Buying a car in Lagos? Straight answers to what buyers ask Sabicars most: the 40% Drive Plan, inspections, Hummer buses, the showroom, sourcing a car and more — or ask your own.",
+    "What car buyers ask us most, answered: the 40% Drive Plan, inspections, Hummer buses, the showroom, bulk orders and finding a car. Or ask your own question.",
   ...pageAddress("/ask"),
 };
 

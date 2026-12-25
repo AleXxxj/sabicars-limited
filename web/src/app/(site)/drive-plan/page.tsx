@@ -19,8 +19,8 @@ const { minYear, standardYear, statementMonths, statementAlternative, maxAnnualR
 const olderYears = `${minYear} or ${standardYear - 1}`;
 
 export const metadata: Metadata = {
-  title: "The 40% Drive Plan — your deposit down, Autochek finances the rest",
-  description: `Buy from Sabicars with 40% down on a car from ${standardYear} (50% on a ${olderYears} car). Autochek, Sabicars' financing partner, finances the rest: up to ${maxAnnualRatePercent}% a year, over ${tenureMonths.min} to ${tenureMonths.max} months. What you need, and what your deposit reaches from live stock, with an estimated monthly repayment at Autochek's ${maxAnnualRatePercent}% ceiling.`,
+  title: "Buy a car and pay monthly in Nigeria: the 40% Drive Plan",
+  description: `Pay 40% now (50% on a ${olderYears} car) and drive. Autochek finances the rest over ${tenureMonths.min} to ${tenureMonths.max} months, at up to ${maxAnnualRatePercent}% a year. See what your deposit can buy.`,
   ...pageAddress("/drive-plan"),
 };
 

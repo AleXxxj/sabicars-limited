@@ -104,6 +104,7 @@ export async function PartnerStatementView({ statement }: { statement: PartnerSt
                   <Link href={`/partner/cars?car=${c.slug}`} className="surface-card group flex h-full flex-col overflow-hidden">
                     <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
                       <VehicleImage
+                        plain
                         src={c.photos[0]}
                         alt=""
                         fill

@@ -104,6 +104,13 @@ export const site = {
 export const helpPhone = site.phones[0].display;
 
 /**
+ * Said straight after the company's registered name, wherever a buyer is about to pay (Alex, 25 December 2026): the
+ * commonest fraud in Lagos is a stranger with a dealer's photos and their own account number. It speaks of transfers
+ * only, because a deposit paid on the site goes through Paystack, whose own name shows on that account.
+ */
+export const PAY_SAFELY = "If you pay by transfer, the account must have this same name. Never pay into a person’s own account, even if they say they work for us.";
+
+/**
  * The site's own address: canonical links, link previews, the sitemap, emails.
  *
  * NEXT_PUBLIC_SITE_URL wins when it is set. Otherwise, on Vercel, it is the

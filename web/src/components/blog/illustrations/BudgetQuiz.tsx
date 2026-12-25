@@ -282,7 +282,7 @@ export function BudgetQuiz({ cars }: { cars: QuizCar[] }) {
               <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl border border-green-500/30 bg-green-500/[0.06] p-4">
                 <span className="relative block aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-xl bg-surface-2">
                   {result.nearest.coverUrl && (
-                    <VehicleImage src={result.nearest.coverUrl} alt="" fill sizes="112px" className="object-cover" />
+                    <VehicleImage plain src={result.nearest.coverUrl} alt="" fill sizes="112px" className="object-cover" />
                   )}
                 </span>
                 <span className="min-w-0 flex-1 text-sm text-text-secondary">

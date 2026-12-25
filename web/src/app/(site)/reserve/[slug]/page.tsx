@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/IntentLink";
-import { ArrowLeft, BadgeCheck, CalendarClock, RotateCcw, Users } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CalendarClock, RotateCcw, ShieldCheck, Users } from "lucide-react";
 import { ReserveForm } from "@/components/reserve/ReserveForm";
 import { ButtonLink } from "@/components/ui/Button";
 import { VehicleImage } from "@/components/VehicleImage";
@@ -10,7 +10,7 @@ import { formatNaira } from "@/lib/money";
 import { vehicleBySlug } from "@/lib/repositories/vehicles";
 import { reserveQuote } from "@/lib/reserve";
 import { holdLabel, LONG_HOLD_DAYS, MIN_DEPOSIT_MINOR, REFUND_CHARGE_BPS, SHORT_HOLD_DAYS } from "@/lib/reservations";
-import { site } from "@/lib/site";
+import { PAY_SAFELY, site } from "@/lib/site";
 import { priceLabel, vehicleTitle } from "@/lib/vehicle";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -27,7 +27,8 @@ const RULES = [
   [CalendarClock, `${formatNaira(MIN_DEPOSIT_MINOR)} holds the car for ${holdLabel(SHORT_HOLD_DAYS)}. 40% of the price or more holds it for ${holdLabel(LONG_HOLD_DAYS)}.`],
   [Users, "One buyer at a time. While your deposit holds the car, nobody else can reserve it, online or at the showroom."],
   [RotateCcw, `Change your mind and the deposit comes back, less ${REFUND_CHARGE_BPS / 100}% for holding the money, tax and bank charges.`],
-  [BadgeCheck, `Sold by ${site.legalName}, CAC RC ${site.rcNumber}. Every deposit has a reference and a receipt.`],
+  [BadgeCheck, "Every deposit has a reference and a receipt."],
+  [ShieldCheck, `Sold by ${site.legalName}, CAC RC ${site.rcNumber}. ${PAY_SAFELY}`],
 ] as const;
 
 /**

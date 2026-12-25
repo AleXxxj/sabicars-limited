@@ -36,7 +36,7 @@ export function SourcingForm({ whatsappBase, initial }: { whatsappBase: string; 
           <li key={m.href}>
             <Link href={m.href} className="group flex gap-4">
               <div className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden bg-surface-2">
-                {m.coverUrl && <VehicleImage src={m.coverUrl} alt="" fill sizes="112px" className="object-cover" />}
+                {m.coverUrl && <VehicleImage plain src={m.coverUrl} alt="" fill sizes="112px" className="object-cover" />}
               </div>
               <div className="min-w-0">
                 <p className="text-text-primary group-hover:text-accent-text">{m.title}</p>

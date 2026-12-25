@@ -1,4 +1,5 @@
 import type { Vehicle, VehicleMedia } from "@/db/schema";
+import { masterSource } from "@/lib/media";
 import { site, siteUrl } from "@/lib/site";
 
 /**
@@ -27,7 +28,13 @@ export function dealerJsonLd() {
     "@type": "AutoDealer",
     "@id": `${siteUrl()}/#dealer`,
     name: site.name,
+    /** How others write the name: the logo, people's searches, and the Google Maps listing. */
+    alternateName: ["SabiCars", "Sabi Cars", "Sabicars Autos"],
     legalName: site.legalName,
+    identifier: { "@type": "PropertyValue", propertyID: "CAC RC", value: site.rcNumber },
+    /** From the CAC certificate. */
+    foundingDate: "2019-02-08",
+    founder: { "@type": "Person", name: "Prince Emmanuel Abisoye", alternateName: "Ccristian Dee" },
     url: siteUrl(),
     telephone: site.phones[0].e164,
     email: site.email,
@@ -49,7 +56,7 @@ export function dealerJsonLd() {
 }
 
 export function vehicleJsonLd(v: Vehicle, media: VehicleMedia[], url: string) {
-  const photos = media.filter((m) => m.kind === "photo").map((m) => m.url);
+  const photos = media.filter((m) => m.kind === "photo").map((m) => masterSource(m.url));
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
     // A Car is a Product in schema.org; naming both makes the listing eligible

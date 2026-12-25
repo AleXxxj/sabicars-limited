@@ -9,7 +9,7 @@ import { Button, ButtonAnchor } from "@/components/ui/Button";
 import { startReservation } from "@/lib/actions/reserve";
 import { formatNaira } from "@/lib/money";
 import { holdLabel } from "@/lib/reservations";
-import { whatsappLink } from "@/lib/site";
+import { site, whatsappLink } from "@/lib/site";
 
 export interface ChoiceView {
   amountMinor: number;
@@ -46,7 +46,8 @@ export function ReserveForm({ slug, title, choices }: { slug: string; title: str
         <h3 className="mt-3 text-display-3">We will send you the account details.</h3>
         <p className="mt-4 text-text-secondary">
           Your reference is <strong className="figures text-text-primary">{state.reference}</strong>. A person on the team calls you with the
-          Sabicars account details. The {title} is held for you once the money lands.
+          Sabicars account details. The account name will be <strong className="text-text-primary">{site.legalName}</strong>. If it is any other
+          name, do not pay. The {title} is held for you once the money lands.
         </p>
         <ButtonAnchor href={whatsappLink(`Hello Sabicars, I want to reserve the ${title} (reference ${state.reference}).`)} target="_blank" rel="noopener noreferrer" variant="secondary" arrow className="mt-8 w-full sm:w-auto">
           Continue on WhatsApp with your reference

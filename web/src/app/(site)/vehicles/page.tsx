@@ -26,12 +26,12 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 const PLURAL: Partial<Record<string, string>> = { car: "Saloon cars", bus: "Buses", suv: "SUVs", truck: "Trucks", sedan: "Sedans", van: "Vans", pickup: "Pickups", coupe: "Coupes" };
 
-/** "Luxury Lexus SUVs" — the heading reads the way a buyer would say it. */
-function headingFor(f: InventoryFilters): string {
+/** "Luxury Lexus SUVs" — the heading reads the way a buyer would say it. Null for the whole stock, whose heading is what people type: "Cars for sale in Lagos". */
+function headingFor(f: InventoryFilters): string | null {
   const noun = f.body ? (PLURAL[f.body] ?? BODY_LABEL[f.body as keyof typeof BODY_LABEL]) : "vehicles";
   const words = [f.segment === "luxury" ? "Luxury" : f.segment === "commercial" ? "Commercial" : null, f.make, noun].filter(Boolean);
   const phrase = words.join(" ");
-  return f.body || f.segment || f.make ? phrase.charAt(0).toUpperCase() + phrase.slice(1) : "Cars, SUVs, buses and trucks";
+  return f.body || f.segment || f.make ? phrase.charAt(0).toUpperCase() + phrase.slice(1) : null;
 }
 
 /** "?saved=1": the cars this visitor has saved, kept on their own device (lib/saved.ts), shown where the list would be. */
@@ -40,13 +40,14 @@ const savedViewIn = (raw: Record<string, string | string[] | undefined>) => raw.
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const raw = await searchParams;
   const f = parseFilters(raw);
-  const title = `${headingFor(f)} for sale in Lagos`;
+  const heading = headingFor(f);
+  const title = heading ? `${heading} for sale in Lagos` : "Cars for sale in Lagos: SUVs, buses and trucks with prices";
   // Only the filters that make a page worth landing on from a search: sort
   // order, page number and price bands are variations of it, not new pages.
   const canonical = filtersHref({ sort: "newest", page: 1, body: f.body, segment: f.segment, make: f.make }, {});
   return {
     title,
-    description: `${title} from ${site.legalName} (RC ${site.rcNumber}), a CAC-registered dealer in Lagos, Nigeria. Every vehicle with photos, specifications and prices.`,
+    description: `${heading ?? "Cars, SUVs, buses and trucks"} for sale in Lagos, Nigeria, with real photos and today’s prices. Sold by ${site.legalName} (CAC RC ${site.rcNumber}).`,
     ...pageAddress(canonical),
     // What one visitor typed, or saved on their own phone, is no page for a search engine; the cars' own pages are.
     ...((f.q || savedViewIn(raw)) && { robots: { index: false, follow: true } }),
@@ -108,8 +109,8 @@ export default async function InventoryPage({ searchParams }: Props) {
     <>
       <section className="border-b border-border-subtle">
         <div className="mx-auto max-w-7xl px-5 pb-10 pt-14 md:px-10 md:pt-20">
-          <p className="kicker">Cars for sale</p>
-          <h1 className="mt-4 text-display-2">{savedView ? "Cars you have saved" : headingFor(f)}</h1>
+          <p className="kicker">{savedView || headingFor(f) ? "Cars for sale" : "SUVs, buses and trucks too"}</p>
+          <h1 className="mt-4 text-display-2">{savedView ? "Cars you have saved" : (headingFor(f) ?? "Cars for sale in Lagos")}</h1>
           {/* How many match, once the list is narrowed: "6 vehicles in stock" answers "SUVs under ₦30M?". Never the whole
               stock: the site names no total (the owner, 14 November 2026). A search says what it searched for. */}
           {hasActiveFilters(f) && (

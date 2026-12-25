@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { recordIncident } from "@/lib/incidents";
+import { recordIncident, recordLostFile } from "@/lib/incidents";
+import { fileArrives, lostFileIn } from "@/lib/lost-file";
+import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -28,13 +30,31 @@ function tooMany(key: string): boolean {
   return false;
 }
 
-/** The browser's error boundary reporting what a visitor just hit, so it is on record before anyone complains. */
+/** The addresses this site answers at: its own, the deployment's, and, off Vercel, wherever it is being run. */
+function ownOrigins(request: Request): string[] {
+  const own = [new URL(siteUrl()).origin];
+  if (process.env.VERCEL_URL) own.push(`https://${process.env.VERCEL_URL}`);
+  if (!process.env.VERCEL) own.push(new URL(request.url).origin);
+  return own;
+}
+
+/**
+ * The browser's error boundary reporting what a visitor just hit, so it is on record before anyone complains.
+ *
+ * A report that a file of the page never came is checked first: the site asks for the file itself (lib/lost-file.ts).
+ * If it comes, the site is not at fault, and nobody is rung.
+ */
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   if (tooMany(createHash("sha256").update(ip).digest("hex").slice(0, 16))) return Response.json({ ok: false }, { status: 429 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ ok: false }, { status: 400 });
   const { message, stack, path, digest } = parsed.data;
+  const file = lostFileIn(message, ownOrigins(request));
+  if (file && (await fileArrives(file))) {
+    await recordLostFile(file, path ?? null);
+    return Response.json({ ok: true });
+  }
   await recordIncident({ kind: "client", message, stack: stack ?? null, path: path ?? null, digest: digest ?? null });
   return Response.json({ ok: true });
 }

@@ -143,7 +143,7 @@ ${deposit ? `<div style="padding:2px 0 0;font-size:14px;color:#9FA59E">${esc(dep
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#090E0A"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
 <tr><td style="padding:0 0 28px"><a href="${esc(tagged("/", c.campaign))}"><img src="${esc(siteUrl())}/brand/logo-email.png" width="200" alt="Sabicars" style="display:block;border:0"></a></td></tr>
-${c.image ? `<tr><td style="padding:0 0 24px"><a href="${esc(tagged(c.image.href, c.campaign))}"><img src="${esc(shareImageUrl(c.image.url))}" width="560" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:14px"></a></td></tr>` : ""}
+${c.image ? `<tr><td style="padding:0 0 24px"><a href="${esc(tagged(c.image.href, c.campaign))}"><img src="${esc(shareImageUrl(c.image.url, { marked: false }))}" width="560" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:14px"></a></td></tr>` : ""}
 <tr><td style="font-size:12px;letter-spacing:3px;color:#8DC74D;text-transform:uppercase">${esc(c.kicker)}</td></tr>
 <tr><td style="padding:10px 0 0;font-family:Helvetica,Arial,sans-serif;font-weight:bold;letter-spacing:-0.5px;font-size:30px;line-height:1.15;color:#F2F2EC">${esc(c.headline)}</td></tr>
 ${paragraphs.map((p) => `<tr><td style="padding:14px 0 0;font-size:16px;line-height:1.65;color:#CFD2CC">${esc(p)}</td></tr>`).join("\n")}

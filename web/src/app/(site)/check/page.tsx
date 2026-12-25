@@ -9,9 +9,9 @@ import { pageAddress } from "@/lib/site";
 import "@/styles/vin-check.css";
 
 export const metadata: Metadata = {
-  title: "Check any car: free VIN check",
+  title: "Free VIN check for tokunbo cars (chassis number)",
   description:
-    "Free VIN (chassis number) check for cars first sold in America, like most tokunbo Toyota, Lexus and Mercedes. See what the car is, its features, safety recalls for its model and crash-test stars, from United States government records.",
+    "Check a chassis number free, for cars first sold in America, like most tokunbo Toyota and Lexus. See what the car is, its model’s recalls and crash-test stars.",
   ...pageAddress("/check"),
 };
 

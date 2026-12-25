@@ -4,7 +4,7 @@
  * them from real conversations in the admin; `npm run ask:seed` puts these in
  * and never overwrites an answer staff have edited (unless run with --force).
  */
-import { site } from "@/lib/site";
+import { PAY_SAFELY, site } from "@/lib/site";
 
 /** "8am", "7pm": an hour on the clock, the way the answers say it. */
 const clock = (h: number) => `${h % 12 || 12}${h < 12 ? "am" : "pm"}`;
@@ -104,6 +104,6 @@ ${hoursList}
   {
     slug: "is-sabicars-a-registered-company",
     question: "Is Sabicars a registered company?",
-    answer: `Yes. ${site.legalName} is registered with the Corporate Affairs Commission, RC ${site.rcNumber}. Anyone can check it on the [CAC’s public search](${site.cacSearchUrl}).`,
+    answer: `Yes. ${site.legalName} is registered with the Corporate Affairs Commission, RC ${site.rcNumber}. Anyone can check it on the [CAC’s public search](${site.cacSearchUrl}).\n\nUse the same name when you pay. ${PAY_SAFELY}`,
   },
 ];

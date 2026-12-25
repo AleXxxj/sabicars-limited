@@ -1,6 +1,10 @@
 import "server-only";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { after } from "next/server";
 import { TAGS } from "@/lib/cache-tags";
+import { vehicleBySlug } from "@/lib/repositories/vehicles";
+import { tellSearchEngines } from "@/lib/seo/indexnow";
+import { modelFamily, termFor, termHref } from "@/lib/seo/search-terms";
 
 /**
  * Every public page that shows a vehicle, so a change to one appears everywhere it is shown.
@@ -23,4 +27,20 @@ export function refreshPublicPages(slug: string, { stock = true }: { stock?: boo
   revalidatePath("/buy/[term]", "page"); // every make and model landing page
   revalidatePath("/sitemap.xml");
   revalidatePath("/admin/vehicles");
+  if (process.env.VERCEL_ENV === "production") after(() => tellAboutCar(slug, stock));
+}
+
+/**
+ * Bing and the others that listen hear about the car's page at once, and about the pages that list it when its price or
+ * its status changed. Only a car with a public page is ever named: the address of a draft is not for anyone yet.
+ */
+async function tellAboutCar(slug: string, stock: boolean) {
+  try {
+    const car = (await vehicleBySlug(slug))?.vehicle;
+    if (!car) return;
+    const lists = stock ? ["/vehicles", termHref(termFor(car.make, null).slug), termHref(termFor(car.make, modelFamily(car.make, car.model)).slug)] : [];
+    await tellSearchEngines([`/vehicles/${slug}`, ...lists]);
+  } catch (e) {
+    console.warn("[indexnow] could not read the car", e instanceof Error ? e.name : e);
+  }
 }

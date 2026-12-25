@@ -461,7 +461,7 @@ export function HeroSlides({
                   covers the stage, as Adedayo's does, and the blurred copy is not shown: two copies of one car, at two
                   sizes, read as a glitch (home.css). */}
               <span className="hh-photo-back">
-                <VehicleImage src={s.src} alt="" fill sizes="96px" />
+                <VehicleImage plain src={s.src} alt="" fill sizes="96px" />
               </span>
               <span
                 className="hh-photo-car"
@@ -651,7 +651,7 @@ export function HeroSlides({
  */
 function HeroPhoto({ src, first, onShape }: { src: string; first: boolean; onShape: (img: HTMLImageElement) => void }) {
   const sources = heroPhotoSources(src);
-  if (!sources) return <VehicleImage src={src} alt="" fill priority={first} sizes="100vw" onLoad={(e) => onShape(e.currentTarget)} />;
+  if (!sources) return <VehicleImage plain src={src} alt="" fill priority={first} sizes="100vw" onLoad={(e) => onShape(e.currentTarget)} />;
   return (
     <picture>
       <source media="(min-width: 1024px)" srcSet={sources.wide} sizes="100vw" />

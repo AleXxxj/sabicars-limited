@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { and, eq, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
@@ -9,6 +10,7 @@ import { reviewConversations } from "@/lib/assistant/learn";
 import { staffReply } from "@/lib/assistant/seller-room";
 import { audit } from "@/lib/audit";
 import { requireStaff, type StaffMember } from "@/lib/auth";
+import { tellSearchEngines } from "@/lib/seo/indexnow";
 import { slugPart } from "@/lib/seo/search-terms";
 
 type Result = { ok: boolean; error?: string; id?: string };
@@ -94,6 +96,7 @@ export async function saveAnswer(input: AnswerInput): Promise<Result> {
       .where(eq(askAnswers.id, existing.id));
     await audit(me, "ask_answer", existing.id, "update", { question: v.question, isPublished: v.publish });
     refresh(existing.slug);
+    if (v.publish) after(() => tellSearchEngines([`/ask/${existing.slug}`]));
     return { ok: true, id: existing.id };
   }
 
@@ -114,6 +117,7 @@ export async function saveAnswer(input: AnswerInput): Promise<Result> {
     .returning({ id: askAnswers.id });
   await audit(me, "ask_answer", row.id, "create", { question: v.question, isPublished: v.publish });
   refresh(slug);
+  if (v.publish) after(() => tellSearchEngines([`/ask/${slug}`, "/ask"]));
   return { ok: true, id: row.id };
 }
 

@@ -100,6 +100,7 @@ export function ShareCars({ cars, code, host, initialSlug }: { cars: ShareCarVie
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-2">
                 <VehicleImage
+                  plain
                   src={c.photos[0] ?? VEHICLE_PLACEHOLDER}
                   alt=""
                   fill

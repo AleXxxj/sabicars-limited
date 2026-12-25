@@ -13,6 +13,7 @@ import { isGenuineUpload, uploadTicket, type UploadedAsset, type UploadTicket } 
 import { recordCommissionForSale, voidCommissionsForVehicle } from "@/lib/ledger";
 import { notifyCommissionRecorded, notifyPaidCommissionUnwound } from "@/lib/ledger-notify";
 import { slugify } from "@/lib/legacy/normalise";
+import { masterSource } from "@/lib/media";
 import { refreshPublicPages } from "@/lib/public-pages";
 import { offerVehicle } from "@/lib/sourcing-engine";
 import { announcePriceDrop } from "@/lib/watch-engine";
@@ -310,6 +311,9 @@ export async function recordPhoto(vehicleId: string, asset: UploadedAsset): Prom
     alt: `${v.year} ${v.make} ${v.model} for sale in Lagos${position ? ` — photo ${position + 1}` : ""}`,
   });
   await audit(me, "vehicle", vehicleId, "photo_added", { publicId: asset.public_id });
+  // The large copy with our logo on it takes Cloudinary a few seconds to make, the first time it is asked for. Asked for
+  // now, it is ready before the first buyer opens the car.
+  after(() => fetch(masterSource(asset.secure_url), { signal: AbortSignal.timeout(20_000) }).then((r) => r.body?.cancel(), () => undefined));
   refreshPublicPages(v.slug, { stock: false });
   revalidatePath(`/admin/vehicles/${vehicleId}`);
   // The first photo on a listed car is the moment it can be announced.

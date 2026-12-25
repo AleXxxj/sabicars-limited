@@ -3,14 +3,16 @@ import Link from "@/components/IntentLink";
 import { permanentRedirect } from "next/navigation";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { PageIntro } from "@/components/site/PageIntro";
+import { PriceRow } from "@/components/site/PriceRow";
 import { ButtonLink } from "@/components/ui/Button";
 import { VehicleCard } from "@/components/VehicleCard";
 import { GONE_ROBOTS, NotFoundScreen, PAGE_GONE } from "@/components/site/NotFoundScreen";
 import { formatNaira } from "@/lib/money";
 import { searchTerms, vehiclesForTerm } from "@/lib/repositories/vehicles";
-import { termHref } from "@/lib/seo/search-terms";
+import { onlyModelOf, termHref } from "@/lib/seo/search-terms";
 import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript } from "@/lib/seo/structured-data";
-import { pageAddress, site } from "@/lib/site";
+import { priceFrom, pricesByYear, termDescription, termName, termTitle } from "@/lib/seo/titles";
+import { pageAddress } from "@/lib/site";
 import { depositMinorFor } from "@/lib/drive-plan";
 import { vehicleTitle } from "@/lib/vehicle";
 
@@ -27,26 +29,33 @@ async function find(slug: string) {
   return { term: all.find((t) => t.slug === slug), all };
 }
 
-/** "Toyota Highlander" for a model; "Toyota cars, SUVs and buses" reads badly, so a make page is "Toyota vehicles". */
-const noun = (t: { label: string; family: string | null }) => (t.family ? t.label : `${t.label} vehicles`);
+type TermStock = Awaited<ReturnType<typeof searchTerms>>[number];
+
+/** The models of a make on sale now, most cars first; none for a model's own page. */
+const modelsOf = (term: TermStock, all: TermStock[]) => all.filter((t) => t.make === term.make && t.family && t.slug !== term.slug && t.inStock > 0);
+
+/** Today's prices behind a term: a model's by year, a make's by model. */
+async function pricesFor(term: TermStock, all: TermStock[]) {
+  if (!term.family)
+    return modelsOf(term, all).flatMap((t) => (t.fromMinor ? [{ label: t.family!, fromMinor: t.fromMinor, toMinor: t.inStock > 1 ? null : t.fromMinor, count: t.inStock, slug: t.slug }] : []));
+  return pricesByYear(await vehiclesForTerm(term));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { term } = await find((await params).term);
+  const { term, all } = await find((await params).term);
   if (!term) return { title: "Page not found", robots: GONE_ROBOTS };
-  const from = term.fromMinor ? ` from ${formatNaira(term.fromMinor, { compact: true })}` : "";
   return {
-    title: `${noun(term)} for sale in Lagos`,
-    description: term.inStock
-      ? `${noun(term)} for sale in Lagos: ${term.inStock} in stock at Sabicars${from} — photographed, priced and ready to inspect, with the 40% Drive Plan and fleet supply. CAC RC ${site.rcNumber}.`
-      : `${noun(term)} for sale in Lagos: tell Sabicars the year and budget you want and hear the moment one arrives.`,
-    ...pageAddress(termHref(term.slug)),
+    title: termTitle(term),
+    description: termDescription(term, await pricesFor(term, all)),
+    // A make with one model on sale: its page and the model's say the same, so the model's is the one to list.
+    ...pageAddress(termHref(onlyModelOf(term, all)?.slug ?? term.slug)),
     // A sold-out family keeps its page for people who search for it, but is not offered to search engines empty.
     robots: term.inStock ? undefined : { index: false, follow: true },
   };
 }
 
 /**
- * A search landing page: "Toyota Highlander for sale in Lagos".
+ * A search landing page: "Toyota Highlander for sale in Lagos", with what each year of it costs today.
  *
  * Its one job: be the result a buyer lands on when they search for a model
  * Sabicars stocks — and from there, a car page or a car request (/find).
@@ -60,13 +69,18 @@ export default async function TermPage({ params }: Props) {
   if (!term) return <NotFoundScreen {...PAGE_GONE} />;
 
   const cars = await vehiclesForTerm(term);
-  const title = `${noun(term)} for sale in Lagos`;
+  const name = termName(term);
+  const title = `${name} for sale in Lagos`;
+  const prices = await pricesFor(term, all);
   const cover = cars.find((c) => c.cover)?.cover?.url ?? null;
   // The lowest deposit among these cars, each at its own tier (lib/drive-plan.ts); none if every one is too old for the plan.
   const deposit = cars.map((c) => depositMinorFor(c.priceMinor, c.year)).filter((d): d is number => d !== null).sort((a, b) => a - b)[0] ?? null;
-  const related = term.family
-    ? all.filter((t) => t.make === term.make && t.family && t.slug !== term.slug && t.inStock > 0)
-    : all.filter((t) => t.make === term.make && t.family && t.inStock > 0);
+  // On a make's page the price line at the top has its models already; its foot names only what the line leaves out.
+  const related = modelsOf(term, all).filter((t) => term.family || prices.length < 2 || !t.fromMinor);
+  // "2018 Highlander" finds them in the search box; "2024 G-Class" would not, when the cars are called "AMG G 63".
+  const searchable = Boolean(term.family?.toLowerCase().split(" ").every((w) => cars.every((c) => c.model.toLowerCase().includes(w))));
+  // A car Sabicars sells but keeps elsewhere is never said to be in the showroom.
+  const allHere = cars.every((c) => !c.heldOffsite);
   const makeTerm = all.find((t) => t.make === term.make && !t.family);
   const trail = [
     { name: "Home", path: "/" },
@@ -86,17 +100,24 @@ export default async function TermPage({ params }: Props) {
           ]),
         }}
       />
-      <PageIntro eyebrow={term.inStock ? `${term.inStock} in stock · Lagos` : "For sale in Lagos"} title={title} imageUrl={cover}>
+      <PageIntro eyebrow={term.inStock > 2 ? `${term.inStock} in stock · Lagos` : term.inStock ? "In stock · Lagos" : "For sale in Lagos"} title={title} imageUrl={cover}>
         <p>
           {term.inStock ? (
             <>
-              {term.inStock === 1 ? "One" : term.inStock} {term.inStock === 1 ? "is" : "are"} in the Sabicars showroom now
-              {term.fromMinor ? <>, from {formatNaira(term.fromMinor)}</> : null}
-              {deposit ? <> — or from {formatNaira(deposit)} down on the Drive Plan</> : null}. Every one photographed, priced and
-              ready to inspect before you pay.
+              {term.fromMinor ? (
+                <>
+                  {term.inStock > 1 ? "Prices today start from" : "The price today is"} {formatNaira(term.fromMinor)}
+                  {deposit ? <>, or {term.inStock > 1 ? "from " : ""}{formatNaira(deposit)} down on the Drive Plan</> : null}.{" "}
+                </>
+              ) : null}
+              {allHere
+                ? term.inStock > 1
+                  ? "They are in our showroom. See the photos, then come and inspect before you pay."
+                  : "It is in our showroom. See the photos, then come and inspect before you pay."
+                : "See the photos, then inspect before you pay."}
             </>
           ) : (
-            <>None in stock this week. Tell Sabicars the year and budget you want, and hear the moment one arrives.</>
+            <>None in stock this week. Tell us the year and the budget you want, and hear as soon as one arrives.</>
           )}
         </p>
       </PageIntro>
@@ -121,6 +142,19 @@ export default async function TermPage({ params }: Props) {
       </nav>
 
       <section className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-14">
+        {prices.length > 1 && (
+          <div className="mb-10">
+            <PriceRow
+              title={`${term.label} prices in Nigeria, by ${term.family ? "year" : "model"}`}
+              items={prices.map((l) => ({
+                label: l.label,
+                price: priceFrom(l),
+                // One car behind the price: its page. Several: the list of just those.
+                href: !term.family ? termHref(l.slug) : l.count > 1 && searchable ? `/vehicles?q=${encodeURIComponent(`${l.label} ${term.family}`)}` : `/vehicles/${l.slug}`,
+              }))}
+            />
+          </div>
+        )}
         {cars.length ? (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
             {cars.map((v, i) => (
@@ -131,7 +165,7 @@ export default async function TermPage({ params }: Props) {
           </div>
         ) : (
           <div className="surface-card p-8 text-center">
-            <p className="text-lg text-text-primary">No {noun(term)} in the showroom right now.</p>
+            <p className="text-lg text-text-primary">No {term.label} in the showroom right now.</p>
             <p className="mt-2 text-text-secondary">Request one and we will tell you as soon as one arrives.</p>
           </div>
         )}
@@ -156,7 +190,7 @@ export default async function TermPage({ params }: Props) {
                     href={termHref(t.slug)}
                     className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-default bg-surface-1 px-4 text-sm text-text-secondary transition-colors hover:border-green-500/40 hover:text-text-primary"
                   >
-                    {t.label} <span className="figures text-text-muted">{t.inStock}</span>
+                    {t.label} {t.fromMinor && <span className="figures text-text-muted">{t.inStock > 1 ? "from " : ""}{formatNaira(t.fromMinor, { compact: true })}</span>}
                   </Link>
                 </li>
               ))}

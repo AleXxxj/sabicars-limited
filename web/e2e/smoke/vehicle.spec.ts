@@ -13,9 +13,10 @@ test.describe("A car's page", () => {
     const { title } = await openFirstVehicle(page);
     const heading = page.getByRole("heading", { level: 1 });
     await expect(heading, "the car page shows no title").not.toBeEmpty();
-    // The card named it "2016 Toyota Hiace, ₦…"; the page's heading is the model.
-    const model = (await heading.innerText()).trim();
-    expect(title, `the card said "${title}" but the page is about "${model}"`).toContain(model);
+    // The card named it "2016 Toyota Hiace, ₦…". The heading holds the same whole name, though the eye sees only the model in it.
+    const name = ((await heading.textContent()) ?? "").replace(/\s+/g, " ").trim();
+    expect(name, "the heading leaves out the year").toMatch(/^\d{4} /);
+    expect(title, `the card said "${title}" but the page is about "${name}"`).toContain(name);
     // The title block is in the page twice (a phone copy and a laptop copy, one hidden at any width): the visible one counts.
     await expect(page.getByText("Price", { exact: true }).filter({ visible: true }).first(), "the car page has no Price label").toBeVisible();
     await expect(page.locator("p").filter({ hasText: /^(₦[\d,]+|Price on request)$/ }).filter({ visible: true }).first(), "the car page shows no price").toBeVisible();

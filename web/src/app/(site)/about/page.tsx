@@ -13,9 +13,9 @@ import { pageAddress, site } from "@/lib/site";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "About Sabicars — founded by Ccristian Dee",
+  title: "About Sabicars and its founder, Ccristian Dee",
   description:
-    `${site.legalName} (RC ${site.rcNumber}) was founded by Ccristian Dee — Prince Emmanuel Abisoye — on a simple principle: Nigerian car buyers deserve dealers who tell the truth about what they sell.`,
+    `Founded by Ccristian Dee, born Prince Emmanuel Abisoye: car buyers deserve dealers who tell the truth about what they sell. ${site.legalName}, RC ${site.rcNumber}.`,
   ...pageAddress("/about"),
 };
 

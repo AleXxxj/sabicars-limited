@@ -11,7 +11,7 @@ import { BUDGET_OPTIONS } from "@/lib/sourcing";
 export const metadata: Metadata = {
   title: "Request a car that is not in stock",
   description:
-    "Can't find the car you want in stock? Tell Sabicars the vehicle, year and budget. Your request is recorded with a reference, and you are told the moment a match arrives.",
+    "Can’t find the car you want? Tell us the make, the year and your budget. You get a reference number, and we tell you as soon as one arrives.",
   ...pageAddress("/find"),
 };
 

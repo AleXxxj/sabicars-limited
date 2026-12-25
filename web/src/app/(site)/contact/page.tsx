@@ -4,15 +4,16 @@ import { ContactForm } from "@/components/forms/ContactForm";
 import { Address } from "@/components/site/Address";
 import { PageIntro } from "@/components/site/PageIntro";
 import { ReplyPromise } from "@/components/site/ReplyPromise";
-import { pageAddress, site, whatsappLink } from "@/lib/site";
+import { dealerJsonLd, jsonLdScript } from "@/lib/seo/structured-data";
+import { PAY_SAFELY, pageAddress, site, whatsappLink } from "@/lib/site";
 
 /** "Open every day" only while the published hours cover all seven days. */
 const openEveryDay = new Set(site.hours.flatMap((h) => h.weekdays)).size === 7;
 
 export const metadata: Metadata = {
-  title: "Contact Sabicars — showroom, phone and hours",
+  title: "Sabicars showroom in Igando, Lagos: address, phone and hours",
   description:
-    `Visit the ${site.name} showroom at ${site.address.line1}, ${site.address.line2}, ${site.address.city} — or call ${site.phones[0].display}.${openEveryDay ? " Open every day." : ""}`,
+    `Visit the ${site.name} showroom at ${site.address.line1}, ${site.address.line2}, ${site.address.city}, or call ${site.phones[0].display}.${openEveryDay ? " Open every day." : ""}`,
   ...pageAddress("/contact"),
 };
 
@@ -95,6 +96,14 @@ export default function ContactPage() {
               TikTok @{site.social.tiktokHandle}
             </a>
           </Channel>
+          <div className="sm:col-span-2">
+            <Channel title="Before you pay">
+              <p className="max-w-3xl">
+                Our company name is <strong className="text-text-primary">{site.legalName}</strong>. {PAY_SAFELY} Not sure it is really us? Call one of
+                the numbers above first.
+              </p>
+            </Channel>
+          </div>
         </div>
       </section>
 
@@ -117,6 +126,9 @@ export default function ContactPage() {
           <ContactForm whatsappBase={whatsappLink()} />
         </div>
       </section>
+
+      {/* The same address, phone and hours as above, for search engines and maps. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript({ "@context": "https://schema.org", ...dealerJsonLd() }) }} />
     </>
   );
 }

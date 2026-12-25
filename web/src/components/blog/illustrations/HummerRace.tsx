@@ -311,7 +311,7 @@ function Result({
                     className="group flex items-center gap-3 rounded-xl border border-white/[0.07] bg-surface-0/60 p-2 pr-3 !no-underline transition-colors hover:border-green-500/40"
                   >
                     <span className="relative block aspect-[4/3] w-20 shrink-0 overflow-hidden rounded-lg bg-surface-2">
-                      {b.coverUrl && <VehicleImage src={b.coverUrl} alt="" fill sizes="80px" className="object-cover" />}
+                      {b.coverUrl && <VehicleImage plain src={b.coverUrl} alt="" fill sizes="80px" className="object-cover" />}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-text-primary group-hover:text-green-200">{b.title}</span>

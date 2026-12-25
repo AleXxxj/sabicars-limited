@@ -64,6 +64,7 @@ export default async function StylePage() {
       <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-[#090E0A]">
         {hero?.cover && (
           <VehicleImage
+            plain
             src={hero.cover.url}
             alt={vehicleTitle(hero)}
             fill

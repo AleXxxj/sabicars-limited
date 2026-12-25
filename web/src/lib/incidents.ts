@@ -15,7 +15,9 @@ import { sabicarsDealerId } from "@/lib/leads";
  * up on the same row instead of adding a new one, so the status page shows
  * "this failed 40 times since Tuesday", not forty lines. Managers are
  * pushed and emailed the first time an error is seen, and again at most
- * every few hours while it keeps happening.
+ * every few hours while it keeps happening. One kind is kept without ringing
+ * anyone: a file a browser did not get, when the site finds that it hands the
+ * file over (recordLostFile).
  *
  * Nothing personal is stored: account numbers, phone numbers and emails are
  * masked before a message or a stack is written.
@@ -110,6 +112,40 @@ export async function recordIncident(input: IncidentInput): Promise<{ id: string
   } catch (e) {
     console.error("[incidents] could not record", e instanceof Error ? e.message : e);
     return null;
+  }
+}
+
+/** What the browser's report of a lost file begins with (lib/chunk-cure.ts). */
+const LOST_FILE_REPORT = "A file of the page failed to arrive while it first loaded%";
+/** The one row every checked report counts up on. The page and the file are in its detail, so a robot reading the whole site is one line, not two hundred. */
+const LOST_FILE_MESSAGE = "A visitor's phone, or a robot, did not get a file of the page. The site checked: the file arrives.";
+/** A report left alone this long was not the site: a file that is truly missing is reported by the next visitor too. */
+const LOST_FILE_STALE_HOURS = 24;
+
+/**
+ * A file a browser did not get, which the site has just asked for itself and got (lib/lost-file.ts): on record, already
+ * closed, and nobody rung. Reports of the same kind that nobody has repeated for a day are closed with it: a file that
+ * is really missing keeps being reported. Never throws, like recordIncident.
+ */
+export async function recordLostFile(file: string, path: string | null): Promise<void> {
+  try {
+    const now = new Date();
+    const at = path ? redact(path).slice(0, 300) : null;
+    const detail = `Last file: ${redact(file).slice(0, 600)}`;
+    await db
+      .insert(incidents)
+      .values({ fingerprint: createHash("sha256").update("client\nlost file, checked").digest("hex"), kind: "client", message: LOST_FILE_MESSAGE, stack: detail, path: at, firstSeenAt: now, lastSeenAt: now, resolvedAt: now })
+      .onConflictDoUpdate({
+        target: incidents.fingerprint,
+        set: { count: sql`${incidents.count} + 1`, lastSeenAt: now, stack: detail, path: at, resolvedAt: now, resolvedBy: null },
+      });
+    const stale = new Date(now.getTime() - LOST_FILE_STALE_HOURS * 60 * 60 * 1000);
+    await db
+      .update(incidents)
+      .set({ resolvedAt: now, resolvedBy: null })
+      .where(and(eq(incidents.kind, "client"), isNull(incidents.resolvedAt), like(incidents.message, LOST_FILE_REPORT), lt(incidents.lastSeenAt, stale)));
+  } catch (e) {
+    console.error("[incidents] could not record a lost file", e instanceof Error ? e.message : e);
   }
 }
 

@@ -13,7 +13,7 @@ import { priceLabel, vehicleTitle } from "@/lib/vehicle";
 export const metadata: Metadata = {
   title: "Sell or swap your car in Lagos",
   description:
-    "Selling a car in Lagos? Tell Sabicars about it: sell it to us, swap it for one of our cars and pay the balance (counter balance), or have us sell it for you. Recorded with a reference, and we never charge to look at your car.",
+    "Sell us your car, swap it for one of ours and pay the balance (counter balance), or let us sell it for you. We never charge to look at your car.",
   ...pageAddress("/sell"),
 };
 

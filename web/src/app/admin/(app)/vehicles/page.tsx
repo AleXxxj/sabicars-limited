@@ -116,7 +116,7 @@ export default async function AdminInventory({ searchParams }: Props) {
             <li key={v.id}>
               <Link href={`/admin/vehicles/${v.id}`} className="group flex items-center gap-4 py-4 transition-colors hover:bg-surface-1 md:px-3">
                 <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden bg-surface-2 md:w-28">
-                  <VehicleImage src={coverUrl ?? VEHICLE_PLACEHOLDER} alt="" fill sizes="112px" className="object-cover" />
+                  <VehicleImage plain src={coverUrl ?? VEHICLE_PLACEHOLDER} alt="" fill sizes="112px" className="object-cover" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-text-primary">

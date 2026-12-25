@@ -104,7 +104,7 @@ export type Db = ReturnType<typeof postgres>;
  * The server under test must read the database the flows suite seeded and asserts against: never another one, and
  * never the live one. `next start` loads .env.production.local ahead of .env.local, so a machine that kept the live
  * DATABASE_URL there would quietly serve the live site, and SMOKE_BASE_URL, if still set, points the suite at the live
- * site itself. The seeded car is the proof of which database answers: its own page, headed with its model. Its status
+ * site itself. The seeded car is the proof of which database answers: its own page, headed with its name. Its status
  * alone proves nothing, since a car that is not there answers 200 with the gone screen (lib/gone-page.ts; review of
  * 15 November 2026). Checked before a single form is sent; throws otherwise, and nothing is written.
  */
@@ -114,8 +114,8 @@ export async function assertServerReadsSeed(base: string): Promise<void> {
   try {
     const res = await api.get(`/vehicles/${slug}`);
     const html = res.status() === 200 ? await res.text() : "";
-    const headlines = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").trim());
-    if (res.status() !== 200 || isGonePage(html) || !headlines.includes(model)) {
+    const headlines = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim());
+    if (res.status() !== 200 || isGonePage(html) || !headlines.some((h) => h === model || h.endsWith(` ${model}`))) {
       const seen = res.status() !== 200 ? `answered ${res.status()}` : isGonePage(html) ? "said the car is no longer listed" : "did not show it";
       throw new Error(
         `${base} ${seen} for the seeded car /vehicles/${slug}, so it is not reading the database this suite seeded (DATABASE_URL). ` +

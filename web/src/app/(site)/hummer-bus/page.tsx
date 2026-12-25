@@ -7,16 +7,23 @@ import { ButtonLink } from "@/components/ui/Button";
 import { VehicleCard } from "@/components/VehicleCard";
 import { formatNaira } from "@/lib/money";
 import { hummerBuses } from "@/lib/repositories/vehicles";
-import { pageAddress, site } from "@/lib/site";
+import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript } from "@/lib/seo/structured-data";
+import { HUMMER_TITLE, hummerDescription, hummerPrices, priceSpan } from "@/lib/seo/titles";
+import { pageAddress } from "@/lib/site";
 import { depositMinorFor } from "@/lib/drive-plan";
+import { vehicleTitle } from "@/lib/vehicle";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Toyota Hiace Hummer bus for sale in Lagos",
-  description:
-    `Toyota Hiace Hummer (Humer) buses for sale in Lagos from ${site.name} — in stock, priced, open to inspection, supplied as fleets, and available on the 40% Drive Plan with Autochek.`,
-  ...pageAddress("/hummer-bus"),
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: HUMMER_TITLE, description: hummerDescription(hummerPrices(await hummerBuses())), ...pageAddress("/hummer-bus") };
+}
+
+/** What separates the three, as our guide and our answer on /ask have it. The names are the market's, not Toyota's. */
+const TYPES: Record<1 | 2 | 3, string> = {
+  1: "2.0 petrol engine. Usually 16 seats.",
+  2: "Stronger 2.7 petrol engine. Usually 18 seats.",
+  3: "The same 2.7 engine in the roomiest body. Usually 18 seats.",
 };
 
 const WHY = [
@@ -31,8 +38,10 @@ const WHY = [
  *
  * Its one job: be the page Nigeria finds when it searches for a Hummer bus,
  * and turn that search into a viewing, a Drive Plan application or a price
- * for several buses. The name is spelt the way the market searches ("Hummer"), with
- * "Humer" (how some listings were typed) kept in the description.
+ * for several buses. The name is spelt the way the market searches ("Hummer").
+ *
+ * What people ask Google next is "how much?" and "which one?", so the prices of
+ * Hummer 1, 2 and 3 come before the buses themselves, read from today's stock.
  */
 export default async function HummerBusPage() {
   const buses = await hummerBuses();
@@ -46,9 +55,23 @@ export default async function HummerBusPage() {
   // The newest model on offer rather than a head count: a small number in stock reads as little choice.
   const years = (hummers.length ? hummers : buses).map((b) => b.year);
   const newest = years.length ? String(Math.max(...years)) : "—";
+  const types = hummerPrices(buses);
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript([
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Cars for sale", path: "/vehicles" },
+              { name: "Hummer buses", path: "/hummer-bus" },
+            ]),
+            itemListJsonLd("Toyota Hiace Hummer buses for sale in Lagos", buses.map((b) => ({ name: vehicleTitle(b), path: `/vehicles/${b.slug}` }))),
+          ]),
+        }}
+      />
       <PageIntro eyebrow="The Hummer bus specialists" title="The Toyota Hiace Hummer bus." imageUrl={cover}>
         <p>
           The high-roof Hiace Nigeria calls the Hummer bus — for staff transport, schools, churches, hotels and commercial routes.
@@ -74,6 +97,41 @@ export default async function HummerBusPage() {
           ))}
         </dl>
       </section>
+
+      {types.length > 0 && (
+        <section className="mx-auto max-w-7xl px-5 pt-14 md:px-10 md:pt-20">
+          <h2 className="text-display-3">Hummer bus price in Nigeria today</h2>
+          <p className="mt-3 max-w-2xl text-text-secondary">Our own prices, for the buses we have now. Tap a year to see that bus.</p>
+          <ul className="mt-8 grid gap-3 md:gap-4 lg:grid-cols-3">
+            {types.map((t) => (
+              <li key={t.type} className="surface-card flex flex-col p-5 md:p-6">
+                <div className="flex items-baseline justify-between gap-4 lg:block">
+                  <h3 className="font-sans text-lg font-semibold tracking-normal text-text-primary">{t.label}</h3>
+                  <p className="figures whitespace-nowrap font-display text-[1.6rem] leading-none text-text-primary lg:mt-3 lg:text-[2rem]">{priceSpan(t)}</p>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-text-secondary">{TYPES[t.type]}</p>
+                <p className="mt-auto flex flex-wrap gap-2 pt-4">
+                  {t.buses.map((b) => (
+                    <Link
+                      key={b.id}
+                      href={`/vehicles/${b.slug}`}
+                      aria-label={`${b.year} Toyota Hiace ${t.label}, ${formatNaira(b.priceMinor!)}`}
+                      className="figures inline-flex min-h-11 items-center rounded-full border border-border-default px-4 text-sm font-semibold text-text-primary transition-colors hover:border-green-500/40 hover:text-green-200"
+                    >
+                      {b.year}
+                    </Link>
+                  ))}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 text-sm text-text-muted">
+            <Link href="/ask/what-is-a-toyota-hiace-hummer-bus" className="font-semibold text-green-300 underline-offset-4 hover:underline">
+              What is a Hummer bus?
+            </Link>
+          </p>
+        </section>
+      )}
 
       <section className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
         <ScrollReveal className="flex flex-wrap items-end justify-between gap-6">

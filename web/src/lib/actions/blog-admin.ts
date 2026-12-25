@@ -14,6 +14,7 @@ import { isGenuineUpload, uploadTicket, type UploadedAsset, type UploadTicket } 
 import { shareImageUrl } from "@/lib/media";
 import { createArticleSend, deliver } from "@/lib/newsletter";
 import { postNotification } from "@/lib/notifications";
+import { tellSearchEngines } from "@/lib/seo/indexnow";
 import { slugPart } from "@/lib/seo/search-terms";
 
 type Result = { ok: boolean; error?: string };
@@ -88,6 +89,7 @@ export async function savePost(input: PostInput): Promise<Result & { id?: string
     await db.update(blogPosts).set(values).where(eq(blogPosts.id, v.id));
     await audit(me, "blog_post", v.id, "update", { title: v.title });
     refresh(before.slug);
+    if (before.isPublished) after(() => tellSearchEngines([`/blog/${before.slug}`]));
     return { ok: true, id: v.id };
   }
 
@@ -128,7 +130,7 @@ async function announce(me: StaffMember, id: string): Promise<{ bell: boolean; e
     message: post.standfirst || post.excerpt,
     kind: "blog",
     link: `/blog/${post.slug}`,
-    imageUrl: post.coverImageUrl ? shareImageUrl(post.coverImageUrl) : null,
+    imageUrl: post.coverImageUrl ? shareImageUrl(post.coverImageUrl, { marked: false }) : null,
     eventKey: `blog:${post.id}`,
     createdBy: me.id,
     push: true,
@@ -167,6 +169,7 @@ export async function setPublished(id: string, publish: boolean): Promise<Result
     announced = true;
   }
   refresh(post.slug);
+  if (publish) after(() => tellSearchEngines([`/blog/${post.slug}`, "/blog"]));
   return { ok: true, announced };
 }
 

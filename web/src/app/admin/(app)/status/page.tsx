@@ -21,6 +21,11 @@ const ICON = {
 
 const KIND_LABEL: Record<IncidentKind, string> = { server: "Server error", client: "Error in a visitor's browser", check: "Deploy check" };
 const kindLabel = (kind: string) => KIND_LABEL[kind as IncidentKind] ?? kind;
+/** Who closed it: a person, a later deploy check that passed, or the site, which asked for the "missing" file and got it (lib/lost-file.ts). */
+function closedBy(i: Incident, names: Map<string, string>): string {
+  if (i.resolvedBy) return names.has(i.resolvedBy) ? ` by ${names.get(i.resolvedBy)}` : "";
+  return i.kind === "check" ? " by a later passing check" : i.kind === "client" ? " by the site itself, which checked" : "";
+}
 
 /* Everything on this page is read in Lagos time: it is where the people reading it are. */
 const onDate = (d: Date) => d.toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });
@@ -149,7 +154,7 @@ export default async function StatusPage() {
                   </p>
                   <p className="figures mt-0.5">
                     {kindLabel(i.kind)} · {times(i.count)} · resolved
-                    {i.resolvedBy && resolvers.get(i.resolvedBy) ? ` by ${resolvers.get(i.resolvedBy)}` : !i.resolvedBy && i.kind === "check" ? " by a later passing check" : ""}
+                    {closedBy(i, resolvers)}
                     {i.resolvedAt ? ` on ${atTime(i.resolvedAt)}` : ""}
                   </p>
                 </li>

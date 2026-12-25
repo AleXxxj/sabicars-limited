@@ -71,7 +71,7 @@ import { priceLabel, vehicleTitle } from "@/lib/vehicle";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: { absolute: "Sabicars — Toyota Hiace Hummer Buses, Luxury Cars & SUVs in Lagos" },
+  title: { absolute: "Sabicars: Hummer buses, SUVs and cars for sale in Lagos" },
   ...pageAddress("/"),
 };
 
@@ -341,7 +341,7 @@ export default async function Home() {
                     <span className="home-tile-photos" aria-hidden="true">
                       {t.photos.map((src, k) => (
                         <span key={`${k}-${src}`} className="home-tile-photo">
-                          <VehicleImage src={src} alt="" fill sizes="32px" />
+                          <VehicleImage plain src={src} alt="" fill sizes="32px" />
                         </span>
                       ))}
                     </span>
@@ -389,7 +389,9 @@ export default async function Home() {
 
             <ScrollReveal delay={120}>
               <Link href={`/vehicles/${hummers[0].slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-3xl border border-white/[0.08] shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)]">
+                {/* plain: the name and price lie across the foot of the photo, where the logo would be. The small ones match it. */}
                 <VehicleImage
+                  plain
                   src={hummers[0].cover!.url}
                   alt={vehicleTitle(hummers[0])}
                   fill
@@ -407,7 +409,7 @@ export default async function Home() {
                   {hummers.slice(1, 4).map((b) => (
                     <li key={b.id}>
                       <Link href={`/vehicles/${b.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-xl border border-white/[0.08]">
-                        <VehicleImage src={b.cover!.url} alt={vehicleTitle(b)} fill sizes="(min-width: 1024px) 18vw, 30vw" className="object-cover transition-transform group-hover:scale-[1.05]" />
+                        <VehicleImage plain src={b.cover!.url} alt={vehicleTitle(b)} fill sizes="(min-width: 1024px) 18vw, 30vw" className="object-cover transition-transform group-hover:scale-[1.05]" />
                         <span className="figures absolute bottom-1.5 left-1.5 rounded-full bg-[#090E0A]/75 px-2 py-0.5 text-[0.7rem] text-white">{b.year}</span>
                       </Link>
                     </li>

@@ -45,16 +45,45 @@ export function isOwnPhoto(src: string): boolean {
 }
 
 /**
+ * The SabiCars logo on every photo of a car for sale (Alex, 25 December 2026, after a robot was found copying the site
+ * page by page): a photo that turns up on somebody else's page still says whose car it is.
+ *
+ * Laid over the photo as Cloudinary delivers it, never saved into it: the stored photo stays clean, and the logo comes
+ * off, or changes, here. The picture is brand/svg/logo-on-dark.svg on a plate of Night at 55%, because the brand guide
+ * puts no mark on a busy photo without a dark ground. It is `brand/photo-mark-1` in Sabicars' own Cloudinary account; a
+ * new drawing gets a new number, or old copies keep the old one.
+ *
+ * Low and to the right, and in from the edge, so that it is whole in every frame the site puts a photo in: a card (4:3),
+ * a car page's photo on a laptop (16:11) and on a tall phone (up to a square), and full screen. Half the photos stand
+ * upright, and a card shows only their middle, so its place is measured from the photo's centre and not from a corner,
+ * which a frame would cut off and a thief would crop off. A very wide photo loses more of its sides, so there the logo
+ * is smaller and further in. Tried on twelve photos of every shape in those frames before it went live.
+ */
+const LOGO = "l_brand:photo-mark-1/c_scale,fl_relative";
+const PHOTO_MARK =
+  `if_ar_gt_1.45/${LOGO},w_0.17/fl_layer_apply,g_center,x_w_mul_0.165,y_h_mul_0.28` +
+  `/if_else/${LOGO},w_0.22/fl_layer_apply,g_center,x_w_mul_0.235,y_w_mul_0.21/if_end`;
+
+/** Only Sabicars' own photos: the logo is stored in that account, and Cloudinary refuses a photo whose overlay it cannot find. */
+const markFor = (src: string, marked: boolean) => (marked && isOwnPhoto(src) ? `${PHOTO_MARK}/` : "");
+
+/**
  * The one copy Vercel resizes from. e_improve corrects exposure and colour
  * per photo: most stock is shot on a phone in an open car park under a white
  * Lagos sky, and it lifts a dull, flat frame without the over-saturated look
  * of a filter (compared side by side on real listings before choosing it).
  * JPEG, because Vercel converts it to WebP itself; q_auto:good keeps it
  * visually lossless at a fraction of the size.
+ *
+ * It carries the logo, unless the photo is not there to sell a car (the hero,
+ * a page's dim backdrop, a blog cover, a staff or partner screen). The same
+ * address goes to search engines, in the sitemap and in a car's own data.
  */
-export function masterSource(src: string): string {
+export function masterSource(src: string, { marked = true }: { marked?: boolean } = {}): string {
   if (!src.includes("res.cloudinary.com") || !src.includes("/upload/")) return src;
-  return src.replace("/upload/", "/upload/e_improve,c_limit,w_1600,h_1600,q_auto:good,f_jpg/");
+  const mark = markFor(src, marked);
+  // Unmarked, the address is the one these photos have always had, so the copies already made are used again.
+  return src.replace("/upload/", mark ? `/upload/e_improve,c_limit,w_1600,h_1600/${mark}f_jpg,q_auto:good/` : "/upload/e_improve,c_limit,w_1600,h_1600,q_auto:good,f_jpg/");
 }
 
 /**
@@ -67,9 +96,17 @@ export function masterSource(src: string): string {
  * each photo has at most a handful of copies.
  */
 export function cloudinaryLoader({ src, width, quality }: ImageLoaderProps): string {
+  return resized(src, width, quality, true);
+}
+/** The same, without the logo. */
+export function plainCloudinaryLoader({ src, width, quality }: ImageLoaderProps): string {
+  return resized(src, width, quality, false);
+}
+function resized(src: string, width: number, quality: number | undefined, marked: boolean): string {
   if (!src.includes("res.cloudinary.com") || !src.includes("/upload/")) return src;
   const q = quality ? `q_${quality}` : "q_auto";
-  return src.replace("/upload/", `/upload/e_improve,f_auto,${q},c_limit,w_${width}/`);
+  const mark = markFor(src, marked);
+  return src.replace("/upload/", mark ? `/upload/e_improve,c_limit,w_${width}/${mark}f_auto,${q}/` : `/upload/e_improve,f_auto,${q},c_limit,w_${width}/`);
 }
 
 /**
@@ -78,8 +115,11 @@ export function cloudinaryLoader({ src, width, quality }: ImageLoaderProps): str
  * rather than centring on the sky. JPEG because some preview crawlers still
  * do not render WebP.
  */
-export function shareImageUrl(url: string): string {
+export function shareImageUrl(url: string, { marked = true }: { marked?: boolean } = {}): string {
   if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) return url;
+  // Always this shape, so the logo can sit in the corner; the square some apps cut from the middle leaves it out.
+  if (marked && isOwnPhoto(url))
+    return url.replace("/upload/", `/upload/e_improve,c_fill,g_auto,w_1200,h_630/${LOGO},w_0.2/fl_layer_apply,g_south_east,x_36,y_32/f_jpg,q_auto/`);
   return url.replace("/upload/", "/upload/e_improve,c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/");
 }
 

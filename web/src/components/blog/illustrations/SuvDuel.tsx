@@ -201,7 +201,7 @@ export function SuvDuel({ highlanders, gxs }: { highlanders: StoryCar[]; gxs: St
               className="group flex items-center gap-4 rounded-xl border border-white/[0.08] bg-surface-0/50 p-2.5 pr-4 hover:border-green-500/40"
             >
               <span className="relative block aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-lg bg-surface-2">
-                {c.coverUrl && <VehicleImage src={c.coverUrl} alt="" fill sizes="96px" className="object-cover" />}
+                {c.coverUrl && <VehicleImage plain src={c.coverUrl} alt="" fill sizes="96px" className="object-cover" />}
               </span>
               <span className="min-w-0">
                 <span className="block truncate font-semibold text-text-primary">{c.title}</span>

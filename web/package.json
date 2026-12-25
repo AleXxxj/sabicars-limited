@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run tokens && npm run check:contrast && npm run test:schema && npm run test:money && npm run test:hours && npm run test:viewings && npm run test:seller && npm run test:reservations && npm run test:drive-plan && npm run test:matching && npm run test:hero && npm run test:guide-visual && npm run test:vin && npm run test:ledger && npm run test:pin && npm run test:whatsapp && next build",
+    "build": "npm run tokens && npm run check:contrast && npm run test:schema && npm run test:money && npm run test:hours && npm run test:viewings && npm run test:seller && npm run test:reservations && npm run test:drive-plan && npm run test:matching && npm run test:hero && npm run test:guide-visual && npm run test:vin && npm run test:ledger && npm run test:pin && npm run test:whatsapp && npm run test:lost-file && npm run test:photo-mark && npm run test:search-copy && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -34,6 +34,9 @@
     "test:ledger": "tsx scripts/verify-ledger.ts",
     "test:pin": "tsx scripts/verify-pin.ts",
     "test:whatsapp": "tsx scripts/verify-whatsapp.ts",
+    "test:lost-file": "tsx scripts/verify-lost-file.ts",
+    "test:photo-mark": "tsx scripts/verify-photo-mark.ts",
+    "test:search-copy": "tsx scripts/verify-search-copy.ts",
     "auth:check": "node --env-file=.env.local scripts/check-auth.mjs",
     "brand": "node scripts/build-brand.mjs",
     "test:smoke": "playwright test --project=smoke --project=smoke-phone",

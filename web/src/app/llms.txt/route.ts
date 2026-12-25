@@ -1,8 +1,8 @@
-import { comparisonPairs } from "@/lib/compare";
 import { DEFAULT_ESTIMATE_MONTHS, DRIVE_PLAN, DRIVE_PLAN_RULE } from "@/lib/drive-plan";
 import { formatNaira } from "@/lib/money";
 import { publishedAnswers } from "@/lib/repositories/ask";
 import { publishedPosts } from "@/lib/repositories/blog";
+import { comparisonPairs } from "@/lib/repositories/comparisons";
 import { listedVehicles } from "@/lib/repositories/vehicles";
 import { site, siteUrl } from "@/lib/site";
 import { CONDITION_LABEL, drivePlanDeposit, drivePlanMonthly, vehicleTitle } from "@/lib/vehicle";

@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: post.publishedAt?.toISOString(),
       // The share-sized copy: WhatsApp drops a preview image over 600 KB, and
       // two covers were uploaded at 0.8 and 2 MB.
-      images: post.coverImageUrl ? [{ url: shareImageUrl(post.coverImageUrl), width: 1200, height: 630, alt: post.title }] : undefined,
+      images: post.coverImageUrl ? [{ url: shareImageUrl(post.coverImageUrl, { marked: false }), width: 1200, height: 630, alt: post.title }] : undefined,
     }),
   };
 }

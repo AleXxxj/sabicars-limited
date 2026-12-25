@@ -11,9 +11,9 @@ import { pageAddress, site } from "@/lib/site";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Earn with Sabicars — 1.5% on every buyer you send",
+  title: "Earn 1.5% on every car buyer you send us",
   description:
-    "Register free as a Sabicars partner, share your personal link, and earn 1.5% of the price when a buyer you sent completes a purchase. Paid on sales only — never for recruiting.",
+    "Register free, share your own link, and earn 1.5% of the price when a buyer you sent completes a purchase. Paid on sales only, never for recruiting.",
   ...pageAddress("/partners"),
 };
 

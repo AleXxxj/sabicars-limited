@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/IntentLink";
-import { ArrowRight, BadgeCheck, BellRing, Fuel, Gauge, Phone, Search, Settings2, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowRight, BadgeCheck, BellRing, Fuel, Gauge, Phone, Search, Settings2, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
 import { AskButton } from "@/components/assistant/AskButton";
 import { ButtonAnchor, ButtonLink } from "@/components/ui/Button";
 import { VehicleCard } from "@/components/VehicleCard";
@@ -20,11 +20,12 @@ import { comparePath } from "@/lib/assistant/parts";
 import { DRIVE_PLAN, depositMinorFor, depositPercentLabel, drivePlanTerms } from "@/lib/drive-plan";
 import { bookedSlots } from "@/lib/leads";
 import { liveReportFor } from "@/lib/repositories/inspections";
-import { listedVehicleSlugs, PAGE_SIZE, similarVehicles, vehicleBySlug } from "@/lib/repositories/vehicles";
+import { listedVehicleSlugs, PAGE_SIZE, searchTerms, similarVehicles, vehicleBySlug } from "@/lib/repositories/vehicles";
 import { shareImageUrl } from "@/lib/media";
 import { breadcrumbJsonLd, dealerJsonLd, jsonLdScript, vehicleJsonLd } from "@/lib/seo/structured-data";
 import { modelFamily, termFor, termHref } from "@/lib/seo/search-terms";
-import { pageAddress, site, siteUrl, whatsappLink } from "@/lib/site";
+import { carTitle, compareLinks } from "@/lib/seo/titles";
+import { PAY_SAFELY, pageAddress, site, siteUrl, whatsappLink } from "@/lib/site";
 import { CONDITION_LABEL, drivePlanBalance, drivePlanDeposit, priceLabel, specLine, specRows, vehicleTitle } from "@/lib/vehicle";
 
 /**
@@ -65,14 +66,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = vehicleTitle(v);
   const cover = media.find((m) => m.kind === "photo");
   const description = [
-    `${title} for sale in Lagos — ${priceLabel(v)}.`,
-    specLine(v),
-    drivePlanDeposit(v) ? `Drive it home with ${depositPercentLabel(v.year)} down (${drivePlanDeposit(v)}).` : null,
+    `${title} for sale in Lagos, Nigeria. Price: ${v.priceMinor ? priceLabel(v) : "ask us"}.`,
+    `${specLine(v)}.`,
+    drivePlanDeposit(v) ? `Or pay ${depositPercentLabel(v.year)} down (${drivePlanDeposit(v)}) on the Drive Plan.` : null,
   ]
     .filter(Boolean)
     .join(" ");
   return {
-    title: `${title} for sale in Lagos`,
+    title: carTitle(v),
     description,
     // A sold car keeps its page for anyone holding the link, but is not offered
     // to search engines as something to buy.
@@ -136,7 +137,7 @@ export default async function VehiclePage({ params }: Props) {
   // request, never under the Sabicars Verified seal, and never "see it at the showroom".
   const offsite = v.heldOffsite;
   const offsiteNotice = "This car is not at our showroom. Ask us, and we will arrange for you to see it and for our team to inspect it. It does not have the Sabicars Verified seal.";
-  const [similar, live, taken] = await Promise.all([similarVehicles(v), liveReportFor(v.id), sold ? Promise.resolve({}) : bookedSlots(v.dealerId)]);
+  const [similar, live, taken, onSale] = await Promise.all([similarVehicles(v), liveReportFor(v.id), sold ? Promise.resolve({}) : bookedSlots(v.dealerId), searchTerms()]);
 
   /**
    * The ways to act, in one row: reserve, see it, talk to a person — then the call-back line. The names take two
@@ -199,12 +200,19 @@ export default async function VehiclePage({ params }: Props) {
         </p>
       )}
       <div className="flex items-center justify-between gap-4">
-        <p className="text-[0.95rem] font-medium text-text-muted">
+        {/* The heading below says it whole; read aloud twice, it would be noise. */}
+        <p aria-hidden className="text-[0.95rem] font-medium text-text-muted">
           {v.year} · {v.make}
         </p>
         {!sold && <SaveButton slug={v.slug} title={title} variant="labelled" />}
       </div>
-      <h1 className="mt-2 text-display-3 lg:text-display-2">{v.model}</h1>
+      {/* The whole name for a screen reader and a search engine; the eye has the year and the make just above. */}
+      <h1 className="mt-2 text-display-3 lg:text-display-2">
+        <span className="sr-only">
+          {v.year} {v.make}{" "}
+        </span>
+        {v.model}
+      </h1>
       {/* The four facts a buyer asks first, read in a glance. */}
       <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem] text-text-secondary">
         {facts.map(([Icon, label]) => (
@@ -393,10 +401,13 @@ export default async function VehiclePage({ params }: Props) {
               </Link>
             </div>
 
-            <ul className="mt-8 space-y-2 text-sm text-text-secondary">
-              <li>
-                Sold by {site.legalName} · CAC RC {site.rcNumber}
-              </li>
+            <p className="mt-8 flex items-start gap-3 rounded-2xl border border-border-default bg-surface-1 p-4 text-sm leading-relaxed text-text-secondary">
+              <ShieldCheck aria-hidden size={18} className="mt-0.5 shrink-0 text-green-300" />
+              <span>
+                <span className="font-semibold text-text-primary">Sold by {site.legalName}</span> · CAC RC {site.rcNumber}.{!sold && ` ${PAY_SAFELY}`}
+              </span>
+            </p>
+            <ul className="mt-4 space-y-2 text-sm text-text-secondary">
               {offsite ? (
                 <li>{offsiteNotice}</li>
               ) : (
@@ -461,12 +472,21 @@ export default async function VehiclePage({ params }: Props) {
                   <VehicleCard key={s.id} vehicle={s} href={`/vehicles/${s.slug}`} />
                 ))}
               </div>
+              {/* From one car to every one like it: the page that has what each year costs. */}
+              {(onSale.find((t) => t.slug === familyTerm.slug)?.inStock ?? 0) > 1 && (
+                <p className="mt-8 text-sm">
+                  <Link href={termHref(familyTerm.slug)} className="group inline-flex min-h-10 items-center gap-1.5 font-semibold text-green-300 hover:text-green-200">
+                    {familyTerm.slug === "toyota-hiace-hummer" ? "Hummer bus prices today" : `${familyTerm.label} prices by year`}{" "}
+                    <ArrowRight aria-hidden size={15} className="transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </p>
+              )}
               {!sold && (
-                <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
                   <span className="text-text-muted">Compare side by side:</span>
-                  {similar.map((s) => (
+                  {similar.map((s, i) => (
                     <Link key={s.id} href={comparePath([v.slug, s.slug])} className="group inline-flex min-h-10 items-center gap-1.5 font-semibold text-green-300 hover:text-green-200">
-                      {v.model} vs {s.model} <ArrowRight aria-hidden size={15} className="transition-transform group-hover:translate-x-1" />
+                      {compareLinks(v, similar)[i]} <ArrowRight aria-hidden size={15} className="transition-transform group-hover:translate-x-1" />
                     </Link>
                   ))}
                 </div>

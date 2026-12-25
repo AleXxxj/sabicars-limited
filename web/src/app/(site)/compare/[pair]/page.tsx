@@ -8,11 +8,13 @@ import { ButtonLink } from "@/components/ui/Button";
 import { VehicleImage } from "@/components/VehicleImage";
 import { GONE_ROBOTS, NotFoundScreen, PAGE_GONE } from "@/components/site/NotFoundScreen";
 import { comparePath } from "@/lib/assistant/parts";
-import { compareSummary, compareTitle, comparisonPairs, differences, slugsFromPair, suits } from "@/lib/compare";
+import { compareSummary, differences, slugsFromPair, suits } from "@/lib/compare";
 import { DEFAULT_ESTIMATE_MONTHS, ESTIMATE_NOTE, drivePlanTerms } from "@/lib/drive-plan";
 import { shareImageUrl } from "@/lib/media";
+import { comparisonPairs } from "@/lib/repositories/comparisons";
 import { vehiclesWithPages, type VehicleWithCover } from "@/lib/repositories/vehicles";
 import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript } from "@/lib/seo/structured-data";
+import { compareDescription, compareName, compareTitle, isTwinComparison } from "@/lib/seo/titles";
 import { pageAddress } from "@/lib/site";
 import { drivePlanDeposit, drivePlanMonthly, priceLabel, specRows, vehicleTitle } from "@/lib/vehicle";
 
@@ -44,14 +46,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { pair } = await params;
   const cars = await load(pair);
   if (!cars) return { title: "Comparison not found", robots: GONE_ROBOTS };
-  const title = compareTitle(cars);
-  const description = `${compareSummary(cars)} ${cars.map((c) => `${vehicleTitle(c)}: ${priceLabel(c)}`).join(" · ")}.`;
+  const title = compareName(cars);
+  const description = compareDescription(cars);
   const cover = cars.find((c) => c.cover)?.cover;
   return {
-    title: `${title}: price, specs and which to buy`,
+    title: compareTitle(cars),
     description,
-    // Only a comparison of cars that are still for sale is worth a search result.
-    robots: cars.some((c) => c.status === "sold") ? { index: false, follow: true } : undefined,
+    // Only a comparison of cars that are still for sale is worth a search result, and only of two that differ.
+    robots: cars.some((c) => c.status === "sold") || isTwinComparison(cars) ? { index: false, follow: true } : undefined,
     ...pageAddress(comparePath(cars.map((c) => c.slug)), {
       title,
       description,
@@ -74,14 +76,15 @@ export default async function ComparePage({ params }: Props) {
   const canonical = comparePath(cars.map((c) => c.slug));
   if (`/compare/${pair}` !== canonical) permanentRedirect(canonical);
 
-  const title = compareTitle(cars);
+  const title = compareName(cars);
   const facts = differences(cars);
   const fits = suits(cars);
   const table = specTable(cars);
   const featureSets = cars.map((c) => new Set(c.features));
   const allFeatures = [...new Set(cars.flatMap((c) => c.features))];
-  const others = (await comparisonPairs()).filter((p) => p.path !== canonical && cars.some((c) => p.path.includes(c.slug))).slice(0, 6);
+  const others = (await comparisonPairs()).filter((p) => p.path !== canonical && cars.some((c) => p.slugs.includes(c.slug))).slice(0, 6);
   const sold = cars.some((c) => c.status === "sold");
+  const namesDiffer = new Set(cars.map((c) => c.model)).size === cars.length;
   // The estimate's caveat is shown once under the table, and only when a figure is there to caveat.
   const anyEstimate = cars.some((c) => c.status !== "sold" && drivePlanMonthly(c) !== null);
   const cols = { gridTemplateColumns: `repeat(${cars.length}, minmax(0, 1fr))` };
@@ -191,7 +194,7 @@ export default async function ComparePage({ params }: Props) {
                 <p className="mt-1 text-text-secondary">
                   {reasons.length
                     ? `Choose it if ${reasons.slice(0, -1).join(", ")}${reasons.length > 1 ? " or " : ""}${reasons.at(-1)}.`
-                    : "Evenly matched on the recorded facts — see it in person."}
+                    : "Evenly matched on what we have recorded. See it in person."}
                 </p>
               </li>
             ))}
@@ -326,7 +329,7 @@ export default async function ComparePage({ params }: Props) {
             <div className="flex flex-wrap gap-3">
               {cars.map((c) => (
                 <ButtonLink key={c.id} href={`/vehicles/${c.slug}#enquire`} variant={c === cars[0] ? "primary" : "secondary"}>
-                  Enquire: {c.model}
+                  Enquire: {namesDiffer ? c.model : `${c.year} ${c.model}`}
                 </ButtonLink>
               ))}
             </div>

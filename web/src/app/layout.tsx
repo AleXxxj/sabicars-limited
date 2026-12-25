@@ -17,11 +17,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "Sabicars — Hummer Buses, Luxury Cars, SUVs & Trucks in Lagos",
+    default: "Sabicars: Hummer buses, SUVs and cars for sale in Lagos",
     template: "%s · Sabicars",
   },
   description:
-    `${site.legalName} (RC ${site.rcNumber}) sells Toyota Hiace Hummer buses, luxury cars, SUVs and trucks from Lagos — with fleet supply and the 40% Drive Plan financed by Autochek.`,
+    `Toyota Hiace Hummer buses, SUVs, cars and trucks for sale in Lagos, with real photos and prices. Pay in full or from 40% down. ${site.legalName}, RC ${site.rcNumber}.`,
   applicationName: site.name,
   openGraph: { siteName: site.name, type: "website", locale: "en_NG" },
   /** Proves to Meta that the company owns this domain (business verification, WhatsApp). Public by design; keep it, Meta checks again. */

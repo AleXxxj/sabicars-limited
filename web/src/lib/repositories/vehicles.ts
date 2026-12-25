@@ -450,7 +450,11 @@ export async function vehiclesBySlugs(slugs: string[]): Promise<VehicleWithCover
 export interface TermStock extends Term {
   inStock: number;
   fromMinor: number | null;
+  /** False when everything behind the term is a bus or a truck: "Volvo vehicles", but "Toyota cars". */
+  cars: boolean;
 }
+
+const NOT_CARS: readonly (string | null)[] = ["bus", "van", "truck", "pickup"];
 
 /*
  * The site footer lists these on every page, so on a page rendered for each
@@ -466,13 +470,14 @@ export interface TermStock extends Term {
 const searchTermsFromCache = unstable_cache(
   async (): Promise<TermStock[]> => {
     const rows = await db
-      .select({ make: vehicles.make, model: vehicles.model, status: vehicles.status, priceMinor: vehicles.priceMinor })
+      .select({ make: vehicles.make, model: vehicles.model, status: vehicles.status, priceMinor: vehicles.priceMinor, body: vehicles.body })
       .from(vehicles)
       .where(and(eq(vehicles.dealerId, await sabicarsId()), inArray(vehicles.status, [...HAS_PAGE])));
     const terms = new Map<string, TermStock>();
     for (const r of rows) {
       for (const t of [termFor(r.make, null), termFor(r.make, modelFamily(r.make, r.model))]) {
-        const entry = terms.get(t.slug) ?? { ...t, inStock: 0, fromMinor: null };
+        const entry = terms.get(t.slug) ?? { ...t, inStock: 0, fromMinor: null, cars: false };
+        if (!NOT_CARS.includes(r.body)) entry.cars = true;
         if (r.status !== "sold") {
           entry.inStock++;
           if (r.priceMinor && (entry.fromMinor === null || r.priceMinor < entry.fromMinor)) entry.fromMinor = r.priceMinor;
@@ -482,7 +487,7 @@ const searchTermsFromCache = unstable_cache(
     }
     return [...terms.values()].sort((a, b) => b.inStock - a.inStock || a.label.localeCompare(b.label));
   },
-  ["search-terms"],
+  ["search-terms-2"],
   { revalidate: 3600, tags: [TAGS.terms] },
 );
 
@@ -493,8 +498,8 @@ const searchTermsFromCache = unstable_cache(
  */
 export const searchTerms = cache((): Promise<TermStock[]> => searchTermsFromCache());
 
-/** The listed vehicles a search term covers, newest first. */
-export async function vehiclesForTerm(term: Term): Promise<VehicleWithCover[]> {
+/** The listed vehicles a search term covers, newest first. Read once a page: its title and its list both need them. */
+export const vehiclesForTerm = cache(async (term: Term): Promise<VehicleWithCover[]> => {
   const rows = await db
     .select()
     .from(vehicles)
@@ -502,20 +507,22 @@ export async function vehiclesForTerm(term: Term): Promise<VehicleWithCover[]> {
     .orderBy(desc(vehicles.isFeatured), desc(vehicles.year), asc(vehicles.priceMinor));
   const matching = term.family ? rows.filter((v) => modelFamily(v.make, v.model) === term.family) : rows;
   return withCovers(matching);
-}
+});
 
 /** Every listed vehicle with all its photographs, for the sitemap (Google Images reads them from there). */
-export async function sitemapVehicles(): Promise<{ slug: string; updatedAt: Date; photos: string[] }[]> {
+export async function sitemapVehicles(): Promise<{ slug: string; make: string; model: string; updatedAt: Date; photos: string[] }[]> {
   const rows = await db
-    .select({ slug: vehicles.slug, updatedAt: vehicles.updatedAt, url: vehicleMedia.url, position: vehicleMedia.position })
+    .select({ slug: vehicles.slug, make: vehicles.make, model: vehicles.model, updatedAt: vehicles.updatedAt, url: vehicleMedia.url, photoAt: vehicleMedia.createdAt, position: vehicleMedia.position })
     .from(vehicles)
     .leftJoin(vehicleMedia, and(eq(vehicleMedia.vehicleId, vehicles.id), eq(vehicleMedia.kind, "photo")))
     .where(and(eq(vehicles.dealerId, await sabicarsId()), inArray(vehicles.status, [...LISTED])))
     .orderBy(vehicles.slug, vehicleMedia.position);
-  const bySlug = new Map<string, { slug: string; updatedAt: Date; photos: string[] }>();
+  const bySlug = new Map<string, { slug: string; make: string; model: string; updatedAt: Date; photos: string[] }>();
   for (const r of rows) {
-    const entry = bySlug.get(r.slug) ?? { slug: r.slug, updatedAt: r.updatedAt, photos: [] };
+    const entry = bySlug.get(r.slug) ?? { slug: r.slug, make: r.make, model: r.model, updatedAt: r.updatedAt, photos: [] };
     if (r.url) entry.photos.push(r.url);
+    // A new photograph changes the page as much as a new price does.
+    if (r.photoAt && r.photoAt > entry.updatedAt) entry.updatedAt = r.photoAt;
     bySlug.set(r.slug, entry);
   }
   return [...bySlug.values()];

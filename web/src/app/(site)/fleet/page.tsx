@@ -3,7 +3,7 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import { FleetForm } from "@/components/forms/FleetForm";
 import { PageIntro } from "@/components/site/PageIntro";
 import { categoryTiles } from "@/lib/repositories/vehicles";
-import { pageAddress, site, whatsappLink } from "@/lib/site";
+import { PAY_SAFELY, pageAddress, site, whatsappLink } from "@/lib/site";
 
 export const revalidate = 3600;
 
@@ -82,7 +82,8 @@ export default async function FleetPage() {
             {site.legalName} is registered with the Corporate Affairs Commission under RC {site.rcNumber}.{" "}
             <a href={site.cacSearchUrl} target="_blank" rel="noopener noreferrer" className="text-accent-text underline-offset-4 hover:underline">
               Your buying team can check it on the CAC register.
-            </a>
+            </a>{" "}
+            {PAY_SAFELY}
           </ScrollReveal>
         </div>
       </section>
