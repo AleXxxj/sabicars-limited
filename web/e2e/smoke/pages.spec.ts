@@ -67,10 +67,9 @@ test.describe("Pages", () => {
     });
   }
 
+  // Straight to the answer: the Hummer page leads to it from its price table, which is not there with no Hummer 1, 2 or 3 priced.
   test("“What is a Hummer bus?” shows one", async ({ page }) => {
-    await page.goto("/hummer-bus");
-    await page.getByRole("link", { name: "What is a Hummer bus?" }).click();
-    await page.waitForURL(/\/ask\//);
+    await page.goto("/ask/what-is-a-toyota-hiace-hummer-bus");
     await expect(page.getByRole("main").getByRole("img", { name: /bus for sale in Lagos/ }), "the answer explains the Hummer bus without a photo of one").toBeVisible();
   });
 

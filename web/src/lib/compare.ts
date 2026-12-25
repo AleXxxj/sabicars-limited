@@ -157,8 +157,12 @@ export interface ComparisonLink {
 /** "Toyota Highlander", whatever its trim. */
 const familyOf = (v: VehicleWithCover) => `${v.make} ${modelFamily(v.make, v.model)}`;
 
-/** One model in two of its years is worth comparing while a buyer would weigh one against the other. */
+/**
+ * One model in two of its years is worth comparing while a buyer would weigh one against the other: a few years apart,
+ * or, however many, when they cost about the same (the 2007 and the 2014 Hummer 1 on the same day, at ₦24M each).
+ */
 const YEARS_APART = 4;
+const SAME_MONEY = 0.05;
 
 /**
  * One model, two years: "2015 vs 2018 highlander" is what Nigerian buyers type, and the page of ours that Google showed
@@ -176,12 +180,13 @@ function yearPairs(stock: VehicleWithCover[]): [VehicleWithCover, VehicleWithCov
     families.set(key, years);
   }
   const gap = ([a, b]: [VehicleWithCover, VehicleWithCover]) => Math.abs(a.priceMinor! - b.priceMinor!);
+  const near = (a: VehicleWithCover, b: VehicleWithCover) => b.year - a.year <= YEARS_APART || gap([a, b]) <= SAME_MONEY * a.priceMinor!;
   return [...families.values()]
     .sort((a, b) => b.size - a.size)
     .flatMap((byYear) => {
       const cars = [...byYear.values()].sort((a, b) => a.year - b.year);
       return cars
-        .flatMap((a, i) => cars.slice(i + 1).flatMap((b, j) => (j === 0 || b.year - a.year <= YEARS_APART ? [[a, b] as [VehicleWithCover, VehicleWithCover]] : [])))
+        .flatMap((a, i) => cars.slice(i + 1).flatMap((b, j) => (j === 0 || near(a, b) ? [[a, b] as [VehicleWithCover, VehicleWithCover]] : [])))
         .sort((x, y) => gap(x) - gap(y));
     });
 }

@@ -261,6 +261,7 @@ for (const l of links) {
   check(`the link to ${l.path} has the words the page is headed with`, l.title === compareName(pair) || l.title.startsWith(`${compareName(pair)}: ₦`), l.title);
 }
 check("the comparison Google shows most is one we list", links.some((l) => l.path === "/compare/2015-toyota-highlander-vs-2018-toyota-highlander" && l.title === "2015 vs 2018 Toyota Highlander"));
+check("two far years of one model at the same money are listed too", links.some((l) => l.path === "/compare/2007-toyota-hiace-hummer-1-vs-2014-toyota-hiace-hummer-1"));
 check("the first few SUV rows are all different models", (() => {
   const first = links.filter((l) => l.body === "SUV").slice(0, 8).map((l) => l.slugs.map((s) => `${car(s).make} ${modelFamily(car(s).make, car(s).model)}`).sort().join());
   return first.length === 8 && new Set(first).size === 8;
