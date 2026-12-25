@@ -1,11 +1,12 @@
 /**
  * The team's side of a "Chat with seller" room, proven against a real
  * database (the local one): the feed the admin screen follows, typing noted
- * both ways and only by the right party, a person's reply, and the alert
- * window that merges a fast typist's lines into one ring.
+ * both ways and only by the right party, a person's reply, the alert window
+ * that merges a fast typist's lines into one ring, and a question Sabi could
+ * not answer, which must reach the team and never be lost.
  *
  * Needs the local database (npm run db:local) and one active member of staff
- * in it. Writes one room and deletes it again.
+ * in it. Writes two rooms and deletes them again.
  *
  *   node --env-file=.env.local --conditions=react-server --import tsx scripts/verify-chat.mts
  */
@@ -16,6 +17,8 @@ import { assistantConversations, assistantMessages, staff } from "../src/db/sche
 import { CHAT_ALERT_EVERY_SECONDS, isTyping } from "../src/lib/assistant/seller";
 import {
   alertStaffAboutChat,
+  handToTeam,
+  keepWaiting,
   roomFor,
   roomMessagesSince,
   setBuyerTyping,
@@ -46,6 +49,11 @@ const [conv] = await db
   .values({ dealerId: me.dealerId, deviceId: device, mode: "seller", landingPath: "/vehicles/verify-chat", awaitingSince: new Date(), messageCount: 1 })
   .returning({ id: assistantConversations.id });
 await db.insert(assistantMessages).values({ conversationId: conv.id, role: "user", content: sealMessage("Is this car still available?") });
+// A chat with Sabi, for the question it cannot answer.
+const [lost] = await db
+  .insert(assistantConversations)
+  .values({ dealerId: me.dealerId, deviceId: device, landingPath: "/verify-chat" })
+  .returning({ id: assistantConversations.id });
 
 try {
   console.log("\nThe team's feed");
@@ -82,9 +90,36 @@ try {
   const t3 = new Date(t0.getTime() + (CHAT_ALERT_EVERY_SECONDS + 1) * 1000);
   await alertStaffAboutChat({ id: conv.id, dealerId: me.dealerId, vehicleId: null, staffAlertedAt: new Date(t0) }, "line three", t3);
   eq_(`a line after ${CHAT_ALERT_EVERY_SECONDS} seconds rings again`, await at(), t3.getTime());
+
+  console.log("\nA question Sabi could not answer");
+  const asked = new Date();
+  const refused = await staffReply(me, lost.id, "Hello?");
+  eq_("before: a person cannot reply into a chat with Sabi", refused.ok, false);
+  await handToTeam(lost.id, { text: "Which Hummer buses are in stock?", at: asked, vehicleId: null });
+  eq_("the question is saved, in the buyer's words", (await threadMessagesSince(lost.id, null)).map((l) => [l.role, l.text]), [["user", "Which Hummer buses are in stock?"]]);
+  const row = async () =>
+    (
+      await db
+        .select({ mode: assistantConversations.mode, since: assistantConversations.awaitingSince, wants: assistantConversations.needsHuman, n: assistantConversations.messageCount })
+        .from(assistantConversations)
+        .where(eq(assistantConversations.id, lost.id))
+    )[0];
+  eq_("the chat waits for a person since it was asked, and is counted", await row(), { mode: "seller", since: asked, wants: true, n: 1 });
+  // What asking Sabi does to a waiting room, before it fails once more.
+  const stopWaiting = () => db.update(assistantConversations).set({ awaitingSince: null }).where(eq(assistantConversations.id, lost.id));
+  await stopWaiting();
+  eq_("Sabi fails again: the wait is put back as it was", [await keepWaiting(lost.id, asked), (await row()).since], [true, asked]);
+  const later = new Date(asked.getTime() + 5_000);
+  await db.update(assistantConversations).set({ awaitingSince: later }).where(eq(assistantConversations.id, lost.id));
+  eq_("the buyer wrote again meanwhile: the newer line stays the one waiting", [await keepWaiting(lost.id, asked), (await row()).since], [false, later]);
+  eq_("a person can now reply", (await staffReply(me, lost.id, "Three today. Which year do you want?")).ok, true);
+  eq_("which ends the wait and clears the mark", await row(), { mode: "seller", since: null, wants: false, n: 2 });
+  eq_("Sabi failing after a person has answered does not start the wait again", [await keepWaiting(lost.id, asked), (await row()).since], [false, null]);
 } finally {
-  await db.delete(assistantMessages).where(eq(assistantMessages.conversationId, conv.id));
-  await db.delete(assistantConversations).where(eq(assistantConversations.id, conv.id));
+  for (const id of [conv.id, lost.id]) {
+    await db.delete(assistantMessages).where(eq(assistantMessages.conversationId, id));
+    await db.delete(assistantConversations).where(eq(assistantConversations.id, id));
+  }
 }
 
 console.log(`\n${passed} passed, ${failed} failed.${failed ? "" : "  \x1b[32mChat verified.\x1b[0m"}`);

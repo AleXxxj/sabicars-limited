@@ -16,6 +16,7 @@ const QUIET_MS = 6 * 60 * 60 * 1000;
 export function lastingFailure(e: unknown): string | null {
   const status = (e as { status?: number })?.status;
   const message = e instanceof Error ? e.message : String(e);
+  if (/ANTHROPIC_API_KEY is not set/.test(message)) return "The ANTHROPIC_API_KEY is missing from the site's settings on Vercel. Put it back and redeploy.";
   if (/credit balance/i.test(message))
     return "The Anthropic account has run out of credit. Top it up at console.anthropic.com → Settings → Billing.";
   if (status === 401) return "Anthropic rejected the API key — it may have been deleted. Create a new key and replace ANTHROPIC_API_KEY.";
@@ -27,7 +28,7 @@ export function lastingFailure(e: unknown): string | null {
 /**
  * Ask Sabicars has stopped answering and will not start again by itself:
  * the owner and managers hear about it at once, rather than from a buyer.
- * Meanwhile the chat asks buyers to call or WhatsApp.
+ * Meanwhile every question goes to the team (handToTeam in seller-room.ts).
  */
 export async function reportAssistantFailure(dealerId: string, e: unknown): Promise<void> {
   const reason = lastingFailure(e);
@@ -45,7 +46,7 @@ export async function reportAssistantFailure(dealerId: string, e: unknown): Prom
     .onConflictDoUpdate({ target: [settings.dealerId, settings.key], set: { value: new Date().toISOString(), updatedAt: new Date() } });
   await alertManagers(dealerId, {
     title: "Ask Sabicars has stopped answering",
-    body: `${reason} Until then, buyers who use the chat are asked to call or WhatsApp.`,
+    body: `${reason} Until then, every question goes to the team's phones and waits in Conversations for a person to reply.`,
     url: "/admin/conversations",
     tag: "assistant-down",
     action: "Open Conversations",

@@ -11,6 +11,10 @@ import { isOpen } from "@/lib/showroom-hours";
  * A person can join at any point and take over; Sabi then stays quiet while
  * that person is in the room.
  *
+ * It also works the other way round: a question Sabi cannot answer (its
+ * account is empty, or its provider is down) turns the chat into one of these
+ * rooms, so the question reaches the team instead of being lost.
+ *
  * Plain functions, so the browser (the wait timer) and the server (who may
  * answer) can never disagree about the rules.
  */
@@ -74,8 +78,24 @@ export function remainingWaitSeconds(awaitingSince: Date, now = new Date()): num
   return Math.max(0, Math.ceil(sellerWaitSeconds(awaitingSince) - elapsed));
 }
 
-/** What the buyer is told while the room waits for a person. */
-export function waitingLine(waitSeconds: number): string {
+/**
+ * Sabi just failed to answer a question asked at `askedAt`. How long before the buyer's window asks it again: never
+ * for this question when the cause will not fix itself, otherwise a minute, and after that as long as the question
+ * has already waited, so a long outage is asked about less and less.
+ */
+export function sabiRetrySeconds(askedAt: Date, lasting: boolean, now = new Date()): number | null {
+  if (lasting) return null;
+  return Math.max(60, Math.round((now.getTime() - askedAt.getTime()) / 1000));
+}
+
+/** What the buyer is told while the room waits for a person. With Sabi off, nothing here may promise that Sabi answers. */
+export function waitingLine(waitSeconds: number, sabiOff = false): string {
+  if (sabiOff) return waitSeconds === 0 ? "Sent to the team. A person will reply here when the showroom opens." : "Sent to the team. A person will reply here.";
   if (waitSeconds === 0) return "The showroom is closed now. Sabi answers right away, and the team sees your chat when it opens.";
   return "Sent to the team. If nobody is free in about a minute, Sabi answers.";
+}
+
+/** What the buyer is told, once, when Sabi could not answer and the question has gone to the team. A form for their number follows it. */
+export function sabiOffLine(waitSeconds: number): string {
+  return `Sabi, our assistant, can’t answer right now. Your question has gone to the team, and a person will reply here${waitSeconds === 0 ? " when the showroom opens" : ""}. Can’t wait? Leave your number and we’ll call you.`;
 }

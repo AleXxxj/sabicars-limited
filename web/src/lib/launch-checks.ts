@@ -57,7 +57,7 @@ async function assistantCheck(): Promise<Check> {
       group: "Settings",
       label,
       status: "missing",
-      detail: "Not set: ANTHROPIC_API_KEY. Buyers who open the chat are asked to call or WhatsApp.",
+      detail: "Not set: ANTHROPIC_API_KEY. Sabi cannot answer: every question goes to the team's phones and waits in Conversations.",
       fix: "Create a key at console.anthropic.com → Settings → API keys, and add it as ANTHROPIC_API_KEY.",
     };
   try {

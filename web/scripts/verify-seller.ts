@@ -7,7 +7,19 @@
  * Run: npm run test:seller
  */
 
-import { CHAT_ALERT_EVERY_SECONDS, isTyping, sabiMayAnswer, SELLER_WAIT_SECONDS, sellerWaitSeconds, shouldAlertStaff, staffPresent, TYPING_TTL_SECONDS, waitingLine } from "../src/lib/assistant/seller";
+import {
+  CHAT_ALERT_EVERY_SECONDS,
+  isTyping,
+  sabiMayAnswer,
+  sabiOffLine,
+  sabiRetrySeconds,
+  SELLER_WAIT_SECONDS,
+  sellerWaitSeconds,
+  shouldAlertStaff,
+  staffPresent,
+  TYPING_TTL_SECONDS,
+  waitingLine,
+} from "../src/lib/assistant/seller";
 
 let passed = 0;
 let failed = 0;
@@ -44,6 +56,16 @@ eq("not a person's answer away: staff replied after the message", sabiMayAnswer(
 eq("a staff reply from before the message does not count", sabiMayAnswer({ awaitingSince: monday11, lastStaffAt: plus(monday11, -60) }, plus(monday11, 120)), true);
 eq("after closing, at once", sabiMayAnswer({ awaitingSince: monday23, lastStaffAt: null }, plus(monday23, 1)), true);
 eq("the wait is the one that applied when the message was sent, not now", sabiMayAnswer({ awaitingSince: lagos("2026-10-19T18:59:30"), lastStaffAt: null }, lagos("2026-10-19T19:00:10")), false);
+
+console.log("\nWhen Sabi cannot answer");
+eq("no credit: Sabi is not asked about this question again", sabiRetrySeconds(monday11, true, plus(monday11, 2)), null);
+eq("a passing fault: asked again after a minute", sabiRetrySeconds(monday11, false, plus(monday11, 2)), 60);
+eq("still failing: the next try waits as long as the question has", sabiRetrySeconds(monday11, false, plus(monday11, 300)), 300);
+for (const [when, wait] of [["open", 75], ["closed", 0]] as const) {
+  eq(`${when}: the buyer hears the question is with the team`, sabiOffLine(wait).includes("Your question has gone to the team"), true);
+  eq(`${when}: the waiting line promises a person, never Sabi`, /person will reply/.test(waitingLine(wait, true)) && !waitingLine(wait, true).includes("Sabi"), true);
+  eq(`${when}: "when the showroom opens" is said only while it is closed`, sabiOffLine(wait).includes("opens") && waitingLine(wait, true).includes("opens"), wait === 0);
+}
 
 console.log("\nA person in the room");
 eq("present a minute after writing", staffPresent(monday11, plus(monday11, 60)), true);

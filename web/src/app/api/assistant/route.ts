@@ -11,10 +11,10 @@ import { knowledge, momentContext, toAssistantCar } from "@/lib/assistant/knowle
 import { buyerMemory, DEVICE_COOKIE } from "@/lib/assistant/memory";
 import { openMessage, sealMessage } from "@/lib/assistant/vault";
 import { comparePath, DirectiveSplitter, type Directive, type Part } from "@/lib/assistant/parts";
-import { reportAssistantFailure } from "@/lib/assistant/health";
+import { lastingFailure, reportAssistantFailure } from "@/lib/assistant/health";
 import { PERSONA } from "@/lib/assistant/prompt";
-import { sabiMayAnswer, sellerWaitSeconds } from "@/lib/assistant/seller";
-import { alertStaffAboutChat } from "@/lib/assistant/seller-room";
+import { sabiMayAnswer, sabiRetrySeconds, sellerWaitSeconds } from "@/lib/assistant/seller";
+import { alertStaffAboutChat, handToTeam, keepWaiting } from "@/lib/assistant/seller-room";
 import { PHONE_IN_TEXT, summariseConversation } from "@/lib/assistant/summarise";
 import { sabicarsDealerId } from "@/lib/leads";
 import { activePartnerByCode, PARTNER_COOKIE } from "@/lib/partners";
@@ -29,6 +29,10 @@ import { activePartnerByCode, PARTNER_COOKIE } from "@/lib/partners";
  * the team's phones are pinged, and the answer is a person's — unless nobody
  * is free within the typical wait, when the buyer's screen asks Sabi to
  * answer (answer: true) and the server checks that it may (lib/assistant/seller.ts).
+ *
+ * No question is lost when Sabi cannot answer. If not one word of a reply
+ * comes, the question is saved, the chat becomes a room with the team in it,
+ * their phones ring, and the buyer is told so ("team" in the stream).
  */
 
 export const maxDuration = 60;
@@ -43,6 +47,9 @@ const PER_ADDRESS_PER_HOUR = 120;
 const DAILY_CAP = Number(process.env.ASSISTANT_DAILY_CAP ?? 4000);
 /** How much of the conversation the model re-reads each turn. */
 const HISTORY = 30;
+/** No first word within this long counts as no answer: well inside maxDuration, so the question still reaches the team. */
+const FIRST_WORD_MS = 30_000;
+const TRY_AGAIN = "Sorry — something went wrong on our side. Please try again, or call or WhatsApp us.";
 
 const body = z
   .object({
@@ -51,6 +58,8 @@ const body = z
     path: z.string().max(300).nullish(),
     /** "seller": this message goes to the team first. */
     mode: z.enum(["assistant", "seller"]).optional(),
+    /** The room was not about any car until now: it is about the one on this page. */
+    aboutThisCar: z.boolean().optional(),
     /** The buyer's screen asking Sabi to answer the message waiting in a seller room. */
     answer: z.boolean().optional(),
   })
@@ -84,6 +93,11 @@ function asTurns(rows: { role: string; content: string }[]): Turn[] {
   return turns;
 }
 
+/** No key on the live site is one more way of not answering, so it fails like the others and the question reaches the team. */
+async function* switchedOff(): AsyncGenerator<string> {
+  throw new Error("ANTHROPIC_API_KEY is not set");
+}
+
 const SELLER_ROOM = `# This is a "Chat with seller" room
 The buyer tapped "Chat with seller": they asked for a person on the team. The team's phones have been told. You are answering because nobody was free within the usual wait, or the showroom is closed.
 - If no reply from you or from a person exists yet in this room, begin with one short line: the team has been told and a person will join when free; or, if the showroom is closed, that the team will see this when it opens. After that line, answer them properly. Do not repeat the line in later replies.
@@ -94,7 +108,6 @@ The buyer tapped "Chat with seller": they asked for a person on the team. The te
 export async function POST(request: NextRequest) {
   const key = process.env.ANTHROPIC_API_KEY;
   const standIn = !key && process.env.NODE_ENV !== "production";
-  if (!key && !standIn) return busy("Ask Sabicars is not switched on yet — please call or WhatsApp us.", 503);
 
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return busy("That message could not be read — could you try again?", 400);
@@ -133,7 +146,15 @@ export async function POST(request: NextRequest) {
   const deviceId = knownDevice ?? randomUUID();
 
   let conversationId = parsed.data.conversationId ?? null;
-  let existing: { messageCount: number; mode: string; awaitingSince: Date | null; lastStaffAt: Date | null; vehicleId: string | null; staffAlertedAt: Date | null } | null = null;
+  let existing: {
+    messageCount: number;
+    mode: string;
+    awaitingSince: Date | null;
+    lastStaffAt: Date | null;
+    vehicleId: string | null;
+    staffAlertedAt: Date | null;
+    needsHuman: boolean;
+  } | null = null;
   if (conversationId) {
     const [row] = await db
       .select({
@@ -143,6 +164,7 @@ export async function POST(request: NextRequest) {
         lastStaffAt: assistantConversations.lastStaffAt,
         vehicleId: assistantConversations.vehicleId,
         staffAlertedAt: assistantConversations.staffAlertedAt,
+        needsHuman: assistantConversations.needsHuman,
         deviceId: assistantConversations.deviceId,
       })
       .from(assistantConversations)
@@ -185,13 +207,14 @@ export async function POST(request: NextRequest) {
       .values({ dealerId, landingPath: path?.slice(0, 300) ?? null, vehicleId: pageVehicle?.id ?? null, ipHash: hash, deviceId, mode: sellerRoom ? "seller" : "assistant" })
       .returning({ id: assistantConversations.id });
     conversationId = created.id;
-    existing = { messageCount: 0, mode: sellerRoom ? "seller" : "assistant", awaitingSince: null, lastStaffAt: null, vehicleId: pageVehicle?.id ?? null, staffAlertedAt: null };
+    existing = { messageCount: 0, mode: sellerRoom ? "seller" : "assistant", awaitingSince: null, lastStaffAt: null, vehicleId: pageVehicle?.id ?? null, staffAlertedAt: null, needsHuman: false };
   } else if (mode === "seller" && existing?.mode !== "seller") {
     // A buyer who was talking to Sabi now wants a person: the same room, from here on with the team in it.
     await db.update(assistantConversations).set({ mode: "seller" }).where(eq(assistantConversations.id, conversationId));
     if (existing) existing.mode = "seller";
   }
   const convId = conversationId;
+  const room = existing!;
   const headers = new Headers({ "Cache-Control": "no-store" });
   // A year on the device, unreadable to scripts: it names the device to us and nothing else.
   if (!knownDevice) headers.set("Set-Cookie", `${DEVICE_COOKIE}=${deviceId}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax${process.env.NODE_ENV === "production" ? "; Secure" : ""}`);
@@ -200,16 +223,16 @@ export async function POST(request: NextRequest) {
   if (sellerRoom && !answer) {
     const message = parsed.data.message!;
     const at = new Date();
+    const vehicleId = (parsed.data.aboutThisCar ? pageVehicle?.id : null) ?? room.vehicleId;
     await db.insert(assistantMessages).values({ conversationId: convId, role: "user", content: sealMessage(message), createdAt: at });
     // The line is sent: the buyer is no longer "typing" it.
     await db
       .update(assistantConversations)
-      .set({ awaitingSince: at, lastMessageAt: at, buyerTypingAt: null, messageCount: sql`${assistantConversations.messageCount} + 1` })
+      .set({ vehicleId, awaitingSince: at, lastMessageAt: at, buyerTypingAt: null, messageCount: sql`${assistantConversations.messageCount} + 1` })
       .where(eq(assistantConversations.id, convId));
-    const room = existing!;
     after(async () => {
       try {
-        await alertStaffAboutChat({ id: convId, dealerId, vehicleId: room.vehicleId, staffAlertedAt: room.staffAlertedAt }, message, at);
+        await alertStaffAboutChat({ id: convId, dealerId, vehicleId, staffAlertedAt: room.staffAlertedAt }, message, at);
         if (PHONE_IN_TEXT.test(message) || /@/.test(message)) await summariseConversation(convId, partner);
       } catch (e) {
         console.error("[assistant] alerting the team failed", e);
@@ -260,11 +283,20 @@ export async function POST(request: NextRequest) {
           ],
           messages: [...history, { role: "user", content: message }],
         });
-        for await (const event of stream) {
-          if (event.type === "content_block_delta" && event.delta.type === "text_delta") yield event.delta.text;
+        const patience = setTimeout(() => stream.abort(), FIRST_WORD_MS);
+        try {
+          for await (const event of stream) {
+            if (event.type !== "content_block_delta" || event.delta.type !== "text_delta") continue;
+            clearTimeout(patience);
+            yield event.delta.text;
+          }
+        } finally {
+          clearTimeout(patience);
         }
       })()
-    : devReply(message, [...bySlug.values()], pageVehicle);
+    : standIn
+      ? devReply(message, [...bySlug.values()], pageVehicle)
+      : switchedOff();
 
   const resolve = (d: Directive): Part | null => {
     if (d.kind === "callback") return { kind: "callback" };
@@ -279,6 +311,8 @@ export async function POST(request: NextRequest) {
   };
 
   let failure: unknown = null;
+  /** Set once the question is with the team because Sabi could not answer it: when it was asked, and whether their phones should ring. */
+  let handed: { at: Date; ring: boolean } | null = null;
   let finished: () => void = () => {};
   const persisted = new Promise<void>((r) => (finished = r));
   const encoder = new TextEncoder();
@@ -319,11 +353,12 @@ export async function POST(request: NextRequest) {
         }
         emit(splitter.flush());
         // The reply is whole. Without this a phone whose connection dropped mid-reply would show the half as the answer.
-        send({ type: "done" });
+        if (full.trim()) send({ type: "done" });
       } catch (e) {
         console.error("[assistant] reply failed", e);
         failure = e;
-        send({ type: "error", error: "Sorry — something went wrong on our side. Please try again, or call or WhatsApp us." });
+        // Half an answer stays on their screen and they can ask again. Without a word of one, the question goes to the team, below.
+        if (full.trim()) send({ type: "error", error: TRY_AGAIN });
       }
 
       // Saved before the stream closes, so the record never depends on the visitor staying on the page.
@@ -337,7 +372,7 @@ export async function POST(request: NextRequest) {
                 { conversationId: convId, role: "user", content: sealMessage(message), createdAt: askedAt },
                 { conversationId: convId, role: "assistant", content: sealMessage(full), createdAt: savedAt },
               ];
-          const [saved] = await db.insert(assistantMessages).values(rows).returning({ id: assistantMessages.id, role: assistantMessages.role });
+          const saved = await db.insert(assistantMessages).values(rows).returning({ id: assistantMessages.id, role: assistantMessages.role });
           await db
             .update(assistantConversations)
             .set({
@@ -346,12 +381,23 @@ export async function POST(request: NextRequest) {
               vehiclesShown: sql`(select coalesce(jsonb_agg(distinct s), '[]'::jsonb) from jsonb_array_elements_text(${assistantConversations.vehiclesShown} || ${JSON.stringify(shown)}::jsonb) s)`,
             })
             .where(eq(assistantConversations.id, convId));
-          // The saved row's own id and time, so the window marks what it has seen by the server's clock, never the phone's.
-          const own = rows.length === 1 ? saved : null;
-          send({ type: "saved", at: savedAt.toISOString(), id: own?.id ?? null });
+          // The saved reply's own id and time, so the window marks what it has seen by the server's clock, never the phone's.
+          send({ type: "saved", at: savedAt.toISOString(), id: saved.find((r) => r.role === "assistant")?.id ?? null });
+        } else {
+          // Not a word came: the question goes to the team. The buyer is told so only once that is true.
+          const at = answer ? room.awaitingSince! : askedAt;
+          const waiting = answer ? await keepWaiting(convId, at) : true;
+          if (!answer) await handToTeam(convId, { text: message, at, vehicleId: pageVehicle?.id ?? null });
+          if (waiting) {
+            // In a room that was waiting, their phones rang for this line already; they ring once more, to say Sabi is off.
+            handed = { at, ring: !answer || !room.needsHuman };
+            const again = Boolean(failure) && !lastingFailure(failure);
+            send({ type: "team", at: at.toISOString(), waitSeconds: sellerWaitSeconds(), retrySeconds: sabiRetrySeconds(at, !again) });
+          } else send({ type: "skip" }); // A person answered while Sabi was failing: their words are on the way to the window.
         }
       } catch (e) {
         console.error("[assistant] saving the conversation failed", e);
+        if (!full.trim()) send({ type: "error", error: TRY_AGAIN });
       }
       if (listening) controller.close();
       finished();
@@ -364,6 +410,12 @@ export async function POST(request: NextRequest) {
   // Summarised once the buyer has their answer — every other turn, or at once when they share a number.
   after(async () => {
     await persisted;
+    if (handed?.ring) {
+      const about = answer ? room.vehicleId : (pageVehicle?.id ?? room.vehicleId);
+      await alertStaffAboutChat({ id: convId, dealerId, vehicleId: about, staffAlertedAt: room.staffAlertedAt }, message, handed.at, true).catch((e) =>
+        console.error("[assistant] alerting the team failed", e),
+      );
+    }
     if (failure) {
       await reportAssistantFailure(dealerId, failure).catch((e) => console.error("[assistant] reporting the failure failed", e));
       return;

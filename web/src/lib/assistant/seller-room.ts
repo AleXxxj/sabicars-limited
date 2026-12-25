@@ -188,6 +188,8 @@ export async function alertStaffAboutChat(
   conversation: { id: string; dealerId: string; vehicleId: string | null; staffAlertedAt: Date | null },
   text: string,
   now = new Date(),
+  /** Sabi could not answer: whoever hears the ring must know that nobody else will. */
+  sabiOff = false,
 ): Promise<{ sent: number }> {
   if (!shouldAlertStaff(conversation.staffAlertedAt, now)) return { sent: 0 };
   const before = new Date(now.getTime() - CHAT_ALERT_EVERY_SECONDS * 1000);
@@ -217,7 +219,13 @@ export async function alertStaffAboutChat(
   const push = await pushToStaff(
     people.map((p) => p.id),
     {
-      title: vehicle ? `Chat about the ${vehicleTitle(vehicle)}` : "A buyer wants to chat",
+      title: sabiOff
+        ? vehicle
+          ? `Sabi is off, please reply: ${vehicleTitle(vehicle)}`
+          : "Sabi is off, please reply to a buyer"
+        : vehicle
+          ? `Chat about the ${vehicleTitle(vehicle)}`
+          : "A buyer wants to chat",
       body: text.length > 140 ? `${text.slice(0, 137)}…` : text,
       url: `/admin/conversations/${conversation.id}`,
       tag: `chat:${conversation.id}`,
@@ -231,6 +239,50 @@ export async function alertStaffAboutChat(
       .where(and(eq(assistantConversations.id, conversation.id), eq(assistantConversations.staffAlertedAt, now)));
   }
   return { sent: push.sent };
+}
+
+/**
+ * Sabi could not answer a buyer's question, so it goes to the team instead of
+ * being lost: the question is saved, and the chat becomes a room waiting for a
+ * person. `needsHuman` keeps it in the team's list until someone replies, even
+ * after the day that ends the wait.
+ */
+export async function handToTeam(conversationId: string, question: { text: string; at: Date; vehicleId: string | null }): Promise<void> {
+  await db.insert(assistantMessages).values({ conversationId, role: "user", content: sealMessage(question.text), createdAt: question.at });
+  await db
+    .update(assistantConversations)
+    .set({
+      mode: "seller",
+      awaitingSince: question.at,
+      needsHuman: true,
+      lastMessageAt: question.at,
+      messageCount: sql`${assistantConversations.messageCount} + 1`,
+      // The car on their screen now is what "this one" means, wherever the chat began.
+      ...(question.vehicleId ? { vehicleId: question.vehicleId } : {}),
+    })
+    .where(eq(assistantConversations.id, conversationId));
+}
+
+/**
+ * The same failure where the question, sent at `since`, is saved already: a
+ * room that was waiting (asking Sabi had ended the wait), or a WhatsApp chat.
+ * It waits for a person, unless one has replied in the meantime or the buyer
+ * has written again (that newer line is then the one waiting). False when it
+ * need not wait.
+ */
+export async function keepWaiting(conversationId: string, since: Date): Promise<boolean> {
+  const rows = await db
+    .update(assistantConversations)
+    .set({ mode: "seller", awaitingSince: since, needsHuman: true })
+    .where(
+      and(
+        eq(assistantConversations.id, conversationId),
+        or(isNull(assistantConversations.awaitingSince), lt(assistantConversations.awaitingSince, since)),
+        or(isNull(assistantConversations.lastStaffAt), lt(assistantConversations.lastStaffAt, since)),
+      ),
+    )
+    .returning({ id: assistantConversations.id });
+  return rows.length > 0;
 }
 
 /**

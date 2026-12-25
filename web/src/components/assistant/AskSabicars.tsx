@@ -8,7 +8,7 @@ import { PrivacyLink } from "@/components/forms/shared";
 import { Mark } from "@/components/Logo";
 import { ASK_EVENT, type AskRequest } from "@/lib/assistant/open";
 import type { Part } from "@/lib/assistant/parts";
-import { waitingLine } from "@/lib/assistant/seller";
+import { sabiOffLine, waitingLine } from "@/lib/assistant/seller";
 import { site, whatsappLink } from "@/lib/site";
 import { CallbackForm, CarCards, CompareCard } from "./AssistantParts";
 import { MessageText } from "./MessageText";
@@ -27,6 +27,10 @@ interface Msg {
   name?: string;
   /** The stream ended before the server said it was done: a dropped connection, not a short answer. */
   cutOff?: boolean;
+  /** Not a reply: the site saying that Sabi could not answer and the question has gone to the team. */
+  note?: boolean;
+  /** The server's id, on every reply it has saved: a line this window wrote by itself has none. */
+  sid?: string;
 }
 
 type Mode = "assistant" | "seller";
@@ -60,8 +64,13 @@ function remember(key: string, value: unknown) {
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
+/** Sabi said it cannot answer, and has not answered since: nothing on screen may promise that it will, whoever else has written. */
+const sabiIsOff = (msgs: Msg[]) => Boolean([...msgs].reverse().find((m) => m.note || (m.role === "assistant" && m.sid))?.note);
+
+const CAR_PAGE = /^\/vehicles\/[a-z0-9-]+$/;
+
 function suggestionsFor(path: string): string[] {
-  if (/^\/vehicles\/[a-z0-9-]+$/.test(path))
+  if (CAR_PAGE.test(path))
     return [
       "Tell me about this car",
       "What would I pay down on the Drive Plan?",
@@ -95,7 +104,29 @@ function Avatar({ size = 40 }: { size?: number }) {
 }
 
 /** What the server streams back for one of Sabi's replies. */
-type StreamEvent = { type: string; text?: string; part?: Part; conversationId?: string; error?: string };
+type StreamEvent = {
+  type: string;
+  text?: string;
+  part?: Part;
+  conversationId?: string;
+  error?: string;
+  at?: string;
+  id?: string | null;
+  waitSeconds?: number;
+  retrySeconds?: number | null;
+};
+
+/** The buyer's message is with the team, and the window follows the room from here. */
+interface WithTeam {
+  waitSeconds: number;
+  /** Seconds until Sabi is asked to answer it; null when Sabi is not to be asked about this message again. */
+  sabiIn: number | null;
+  /** When the question was asked, if it is with the team because Sabi could not answer: the buyer is told. */
+  sabiOffSince?: string;
+}
+
+/** How asking Sabi ended: the whole reply came, it was cut off on the way, or the message is with the team instead. */
+type Outcome = "whole" | "cut" | WithTeam;
 
 /** A reply from the team or from Sabi, as the room reports it. */
 type RoomMessage = { id: string; role: "assistant" | "staff"; name: string | null; text: string; at: string };
@@ -146,10 +177,18 @@ export function AskSabicars() {
   const awaitingRef = useRef(false);
   // The last reply time the room has shown us, and the ids shown, so nothing is shown twice.
   const seenAt = useRef<string | null>(stored<string | null>(SEEN_KEY, null));
-  const seenIds = useRef(new Set<string>());
+  const seenIds = useRef(new Set<string>(stored<Msg[]>(MESSAGES_KEY, []).flatMap((m) => (m.sid ? [m.id, m.sid] : [m.id]))));
   const waitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Sabi has just said it cannot answer: it is not asked before then (a time in milliseconds), however often the room looks.
+  const sabiRestsUntil = useRef(0);
+  const askSabiRef = useRef<() => Promise<void>>(async () => {});
+  // This chat is a room with the team because Sabi could not answer in it.
+  const sabiOffRef = useRef(false);
 
   useEffect(() => remember(MESSAGES_KEY, msgs.length ? msgs.slice(-60) : null), [msgs]);
+  useEffect(() => {
+    sabiOffRef.current = sabiIsOff(msgs);
+  }, [msgs]);
   useEffect(() => {
     modeRef.current = mode;
     remember(MODE_KEY, mode === "assistant" ? null : mode);
@@ -188,9 +227,9 @@ export function AskSabicars() {
     }
   };
 
-  /** Streams one of Sabi's replies into the bubble `reply`. Returns true when the server said the reply was whole. */
+  /** Streams one of Sabi's replies into the bubble `reply`, and says how that ended. */
   const streamInto = useCallback(
-    async (reply: string, payload: Record<string, unknown>): Promise<boolean> => {
+    async (reply: string, payload: Record<string, unknown>): Promise<Outcome> => {
       const update = (fn: (parts: Part[]) => Part[]) => setMsgs((m) => m.map((x) => (x.id === reply ? { ...x, parts: fn(x.parts) } : x)));
       const res = await fetch("/api/assistant", {
         method: "POST",
@@ -202,7 +241,7 @@ export function AskSabicars() {
         if (body?.skip) {
           // A person answered first: Sabi stays quiet, and the bubble was never needed.
           setMsgs((m) => m.filter((x) => x.id !== reply));
-          return true;
+          return "whole";
         }
         throw new Error(body?.error ?? "Ask Sabicars can’t answer right now — please call or WhatsApp us.");
       }
@@ -210,11 +249,16 @@ export function AskSabicars() {
         const body = await res.json().catch(() => null);
         throw new Error(body?.error ?? "Ask Sabicars can’t answer right now — please call or WhatsApp us.");
       }
+      if (res.headers.get("Content-Type")?.startsWith("application/json")) {
+        // This chat is with the team already, and a dropped connection kept that from us: the message went to them, not to Sabi.
+        const body = (await res.json()) as { waitSeconds: number };
+        return { waitSeconds: body.waitSeconds, sabiIn: body.waitSeconds };
+      }
       // Newline-delimited JSON. A read can end mid-line, so the unfinished tail waits for the next one.
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
-      let whole = false;
+      let outcome: Outcome = "cut";
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -223,7 +267,7 @@ export function AskSabicars() {
         buffer = lines.pop() ?? "";
         for (const line of lines) {
           if (!line.trim()) continue;
-          let event: StreamEvent & { at?: string; id?: string | null };
+          let event: StreamEvent;
           try {
             event = JSON.parse(line);
           } catch {
@@ -231,7 +275,11 @@ export function AskSabicars() {
           }
           if (event.type === "saved" && event.at) {
             // The server's own time and id for the reply just shown: the room is bounded by its clock, never the phone's.
-            if (event.id) seenIds.current.add(event.id);
+            const sid = event.id;
+            if (sid) {
+              seenIds.current.add(sid);
+              setMsgs((m) => m.map((x) => (x.id === reply ? { ...x, sid } : x)));
+            }
             noteSeen(event.at);
           } else if (event.type === "id" && event.conversationId) {
             conversation.current = event.conversationId;
@@ -247,16 +295,55 @@ export function AskSabicars() {
             const part = event.part;
             update((parts) => [...parts, part]);
           } else if (event.type === "done") {
-            whole = true;
+            outcome = "whole";
+          } else if (event.type === "team") {
+            outcome = { waitSeconds: event.waitSeconds ?? 0, sabiIn: event.retrySeconds ?? null, sabiOffSince: event.at };
+          } else if (event.type === "skip") {
+            // A person answered while Sabi was failing: the room brings their words.
+            outcome = "whole";
+            setMsgs((m) => m.filter((x) => x.id !== reply));
           } else if (event.type === "error") {
-            whole = true;
+            outcome = "whole";
+            setMsgs((m) => m.filter((x) => x.id !== reply || x.parts.length));
             setError(event.error ?? "Something went wrong.");
           }
         }
       }
-      return whole;
+      return outcome;
     },
     [pathname],
+  );
+
+  /** Asks Sabi in `seconds`, once the wait for a person is over, but never while it rests. */
+  const armSabi = useCallback((seconds: number) => {
+    if (waitTimer.current) clearTimeout(waitTimer.current);
+    const ms = Math.max(0, seconds * 1000, sabiRestsUntil.current - Date.now());
+    waitTimer.current = Number.isFinite(ms) ? setTimeout(() => void askSabiRef.current(), ms) : null;
+  }, []);
+
+  /** The message is with the team: wait for them, and tell the buyer once if that is because Sabi cannot answer. */
+  const followTeam = useCallback(
+    (team: WithTeam, reply?: string) => {
+      const off = team.sabiOffSince;
+      setMsgs((m) => {
+        const rest = m.filter((x) => x.id !== reply);
+        if (!off || !reply || sabiIsOff(rest)) return rest;
+        return [...rest, { id: reply, role: "assistant", note: true, parts: [{ kind: "text", text: sabiOffLine(team.waitSeconds) }, { kind: "callback" }] }];
+      });
+      if (modeRef.current !== "seller") {
+        // A chat with Sabi until now. Everything before this question is on the screen: the room is followed from here.
+        if (off) noteSeen(off);
+        modeRef.current = "seller";
+        setMode("seller");
+        remember(ROOM_PATH_KEY, pathname);
+      }
+      setWaitSeconds(team.waitSeconds);
+      setAwaiting(true);
+      awaitingRef.current = true;
+      sabiRestsUntil.current = !off ? 0 : team.sabiIn === null ? Infinity : Date.now() + team.sabiIn * 1000;
+      armSabi(team.sabiIn ?? 0);
+    },
+    [armSabi, pathname],
   );
 
   /** In a seller room, the wait is over and nobody came: Sabi answers the waiting message. */
@@ -269,23 +356,26 @@ export function AskSabicars() {
     stick.current = true;
     setMsgs((m) => [...m, { id: reply, role: "assistant", parts: [] }]);
     try {
-      const whole = await streamInto(reply, { answer: true });
-      if (!whole) setMsgs((m) => m.map((x) => (x.id === reply ? { ...x, cutOff: true } : x)));
+      const outcome = await streamInto(reply, { answer: true });
+      if (typeof outcome === "object") {
+        followTeam(outcome, reply);
+        return;
+      }
+      if (outcome === "cut") setMsgs((m) => m.map((x) => (x.id === reply ? { ...x, cutOff: true } : x)));
       setAwaiting(false);
     } catch (e) {
       setMsgs((m) => m.filter((x) => x.id !== reply || x.parts.length));
       setError(e instanceof Error ? e.message : "Ask Sabicars can’t answer right now.");
       // Still waiting: try once more in a little while rather than leave the room silent. The server decides if it may.
-      if (awaitingRef.current) {
-        if (waitTimer.current) clearTimeout(waitTimer.current);
-        waitTimer.current = setTimeout(() => void askSabi(), 20_000);
-      }
+      if (awaitingRef.current) armSabi(20);
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
-    // askSabi refers to itself through the timer; the ref-based guards keep it safe.
-  }, [streamInto]);
+  }, [streamInto, followTeam, armSabi]);
+  useEffect(() => {
+    askSabiRef.current = askSabi;
+  }, [askSabi]);
 
   const send = useCallback(
     async (text: string) => {
@@ -299,12 +389,14 @@ export function AskSabicars() {
 
       if (modeRef.current === "seller") {
         // To the team first. The reply arrives through the room; Sabi only if nobody comes.
+        // A room that began away from any car becomes about the first car they write from, and the team is told which.
+        const aboutThisCar = CAR_PAGE.test(pathname) && !CAR_PAGE.test(stored<string>(ROOM_PATH_KEY, ""));
         setMsgs((m) => [...m, { id: uid(), role: "user", parts: [{ kind: "text", text: message }] }]);
         try {
           const res = await fetch("/api/assistant", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message, conversationId: conversation.current, path: pathname, mode: "seller" }),
+            body: JSON.stringify({ message, conversationId: conversation.current, path: pathname, mode: "seller", aboutThisCar }),
           });
           const body = await res.json().catch(() => null);
           if (!res.ok) throw new Error(body?.error ?? "The chat can’t send right now — please call or WhatsApp us.");
@@ -314,18 +406,14 @@ export function AskSabicars() {
             remember(CONVERSATION_KEY, body.conversationId);
           }
           if (body?.at && !seenAt.current) noteSeen(body.at);
+          if (aboutThisCar) remember(ROOM_PATH_KEY, pathname);
           // The line is sent: the server drops our typing sign with it.
           typingOn.current = false;
           typingSentAt.current = 0;
           const wait = typeof body?.waitSeconds === "number" ? body.waitSeconds : 75;
-          setWaitSeconds(wait);
-          setAwaiting(true);
-          awaitingRef.current = true;
-          if (waitTimer.current) clearTimeout(waitTimer.current);
           busyRef.current = false;
           setBusy(false);
-          if (wait === 0) void askSabi();
-          else waitTimer.current = setTimeout(() => void askSabi(), wait * 1000);
+          followTeam({ waitSeconds: wait, sabiIn: wait });
         } catch (e) {
           setError(e instanceof Error ? e.message : "The chat can’t send right now.");
           busyRef.current = false;
@@ -341,9 +429,10 @@ export function AskSabicars() {
         { id: reply, role: "assistant", parts: [] },
       ]);
       try {
-        const whole = await streamInto(reply, { message });
+        const outcome = await streamInto(reply, { message });
+        if (typeof outcome === "object") followTeam(outcome, reply);
         // The server marks the end of every reply; a stream that closed without it was cut off on the way.
-        if (!whole) setMsgs((m) => m.map((x) => (x.id === reply ? { ...x, cutOff: true } : x)));
+        else if (outcome === "cut") setMsgs((m) => m.map((x) => (x.id === reply ? { ...x, cutOff: true } : x)));
       } catch (e) {
         // An empty reply bubble would look like being ignored: remove it.
         setMsgs((m) => m.filter((x) => x.id !== reply || x.parts.length));
@@ -353,7 +442,7 @@ export function AskSabicars() {
         setBusy(false);
       }
     },
-    [pathname, streamInto, askSabi],
+    [pathname, streamInto, followTeam],
   );
 
   /**
@@ -408,8 +497,7 @@ export function AskSabicars() {
           setAwaiting(true);
           awaitingRef.current = true;
           setWaitSeconds(body.waitSeconds);
-          if (waitTimer.current) clearTimeout(waitTimer.current);
-          waitTimer.current = setTimeout(() => void askSabi(), Math.max(0, body.remainingSeconds ?? body.waitSeconds) * 1000);
+          armSabi(body.remainingSeconds ?? body.waitSeconds);
         }
         const fresh = body.messages.filter((m) => !seenIds.current.has(m.id));
         for (const m of fresh) seenIds.current.add(m.id);
@@ -417,7 +505,7 @@ export function AskSabicars() {
           stick.current = true;
           setMsgs((prev) => [
             ...prev,
-            ...fresh.map<Msg>((m) => ({ id: m.id, role: m.role, name: m.name ?? undefined, parts: [{ kind: "text", text: m.text }] })),
+            ...fresh.map<Msg>((m) => ({ id: m.id, sid: m.id, role: m.role, name: m.name ?? undefined, parts: [{ kind: "text", text: m.text }] })),
           ]);
           noteSeen(fresh[fresh.length - 1].at);
           const person = fresh.filter((m) => m.role === "staff").at(-1);
@@ -445,7 +533,7 @@ export function AskSabicars() {
       stopped = true;
       clearInterval(timer);
     };
-  }, [open, mode, conversationId, askSabi]);
+  }, [open, mode, conversationId, armSabi]);
 
   // Closing the window mid-sentence: the team must not see "typing…" for someone who has gone.
   useEffect(() => {
@@ -468,6 +556,7 @@ export function AskSabicars() {
     remember(SEEN_KEY, null);
     seenIds.current.clear();
     if (waitTimer.current) clearTimeout(waitTimer.current);
+    sabiRestsUntil.current = 0;
     setAwaiting(false);
     awaitingRef.current = false;
     setStaffHere(null);
@@ -485,16 +574,18 @@ export function AskSabicars() {
       const detail = (e as CustomEvent<AskRequest>).detail;
       if (detail?.seller) {
         // A fresh room with the team in it — also when the last room was about another car, so the team is told the right one.
-        const roomPath = stored<string | null>(ROOM_PATH_KEY, null);
-        if (modeRef.current !== "seller" || roomPath !== pathname) {
+        // A question Sabi could not answer, asked before there was a car, keeps its room: a person's reply was promised in it.
+        const roomPath = stored<string>(ROOM_PATH_KEY, "");
+        const keep = modeRef.current === "seller" && (roomPath === pathname || (sabiOffRef.current && !CAR_PAGE.test(roomPath)));
+        if (!keep) {
           startFresh("seller");
           remember(ROOM_PATH_KEY, pathname);
         }
         setOpen(true);
         return;
       }
-      // A question for Sabi: never sent into a room with the team.
-      if (modeRef.current === "seller") startFresh("assistant");
+      // A question for Sabi: never sent into a room with the team, unless the room is there because Sabi cannot answer.
+      if (modeRef.current === "seller" && !sabiOffRef.current) startFresh("assistant");
       setOpen(true);
       if (detail?.prompt) void send(detail.prompt);
     };
@@ -510,7 +601,7 @@ export function AskSabicars() {
     url.searchParams.delete("ask");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
     const t = window.setTimeout(() => {
-      if (modeRef.current === "seller") startFresh("assistant");
+      if (modeRef.current === "seller" && !sabiOffRef.current) startFresh("assistant");
       setOpen(true);
       void send(prompt);
     }, 400);
@@ -540,6 +631,7 @@ export function AskSabicars() {
   };
 
   const seller = mode === "seller";
+  const sabiOff = sabiIsOff(msgs);
   const suggestions = suggestionsFor(pathname);
   const last = msgs.at(-1);
   const waiting = busy && last?.role === "assistant" && !last.parts.length;
@@ -549,7 +641,9 @@ export function AskSabicars() {
       ? `${staffHere} is here`
       : awaiting
         ? "Sent to the team"
-        : "A person joins when free · Sabi answers now"
+        : sabiOff
+          ? "A person replies when free"
+          : "A person joins when free · Sabi answers now"
     : "AI · knows every car in stock";
 
   return (
@@ -629,7 +723,9 @@ export function AskSabicars() {
           >
             <div className="grid gap-5 text-[0.97rem] leading-relaxed text-text-secondary">
               <div className="grid gap-3">
-                {seller ? (
+                {seller && sabiOff ? (
+                  <p>You are chatting with the Sabicars team.</p>
+                ) : seller ? (
                   <p>
                     You are chatting with the Sabicars team. Type your message. A person replies when free. If nobody is free in about a
                     minute, Sabi, our assistant, answers, and the team joins after.
@@ -672,7 +768,7 @@ export function AskSabicars() {
                   </div>
                 ) : (
                   <div key={m.id} className="grid gap-3">
-                    {seller && m.parts.length > 0 && <p className="text-[0.7rem] font-semibold tracking-wide text-green-300 uppercase">Sabi · assistant</p>}
+                    {seller && !m.note && m.parts.length > 0 && <p className="text-[0.7rem] font-semibold tracking-wide text-green-300 uppercase">Sabi · assistant</p>}
                     {m.parts.map((p, i) =>
                       p.kind === "text" ? (
                         p.text.trim() ? (
@@ -715,9 +811,10 @@ export function AskSabicars() {
                 ),
               )}
 
-              {seller && awaiting && !busy && !staffTyping && (
+              {/* Not straight under the note: it has just said the same. */}
+              {seller && awaiting && !busy && !staffTyping && !last?.note && (
                 <p role="status" className="flex items-center gap-2 text-sm text-text-muted">
-                  <span aria-hidden className="ask-dot size-2 rounded-full bg-orange-400" /> {waitingLine(waitSeconds)}
+                  <span aria-hidden className="ask-dot size-2 rounded-full bg-orange-400" /> {waitingLine(waitSeconds, sabiOff)}
                 </p>
               )}
 

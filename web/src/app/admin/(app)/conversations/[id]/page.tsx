@@ -103,8 +103,10 @@ export default async function ConversationPage({ params }: Props) {
             <div className="border border-orange-400/30 bg-orange-500/[0.05] p-5 text-sm text-text-secondary">
               <p className="font-semibold text-text-primary">Chat with seller</p>
               <p className="mt-1">
-                The buyer asked for a person. Your reply reaches their phone in seconds. If nobody answers within about a minute while the
-                showroom is open, Sabi answers and says the team has been told.
+                {waiting && c.needsHuman
+                  ? // Sabi may be off: nobody should leave this one to it.
+                    "This buyer is waiting for you. Your reply reaches their phone in seconds, as long as they keep the chat open."
+                  : "The buyer asked for a person. Your reply reaches their phone in seconds. If nobody answers within about a minute while the showroom is open, Sabi answers and says the team has been told."}
               </p>
             </div>
           )}
