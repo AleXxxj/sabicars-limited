@@ -10,12 +10,12 @@ import { GONE_ROBOTS, NotFoundScreen, PAGE_GONE } from "@/components/site/NotFou
 import { comparePath } from "@/lib/assistant/parts";
 import { compareSummary, differences, slugsFromPair, suits } from "@/lib/compare";
 import { DEFAULT_ESTIMATE_MONTHS, ESTIMATE_NOTE, drivePlanTerms } from "@/lib/drive-plan";
-import { shareImageUrl } from "@/lib/media";
+import { sharePhoto } from "@/lib/media";
 import { comparisonPairs } from "@/lib/repositories/comparisons";
 import { vehiclesWithPages, type VehicleWithCover } from "@/lib/repositories/vehicles";
 import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript } from "@/lib/seo/structured-data";
 import { compareDescription, compareName, compareTitle, isTwinComparison } from "@/lib/seo/titles";
-import { pageAddress } from "@/lib/site";
+import { OPEN_TO_SEARCH, pageAddress } from "@/lib/site";
 import { drivePlanDeposit, drivePlanMonthly, priceLabel, specRows, vehicleTitle } from "@/lib/vehicle";
 
 type Props = { params: Promise<{ pair: string }> };
@@ -53,11 +53,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: compareTitle(cars),
     description,
     // Only a comparison of cars that are still for sale is worth a search result, and only of two that differ.
-    robots: cars.some((c) => c.status === "sold") || isTwinComparison(cars) ? { index: false, follow: true } : undefined,
+    robots: cars.some((c) => c.status === "sold") || isTwinComparison(cars) ? { index: false, follow: true } : OPEN_TO_SEARCH,
     ...pageAddress(comparePath(cars.map((c) => c.slug)), {
       title,
       description,
-      images: cover ? [{ url: shareImageUrl(cover.url), width: 1200, height: 630, alt: title }] : undefined,
+      images: sharePhoto(cover?.url, title),
     }),
   };
 }

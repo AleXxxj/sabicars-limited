@@ -21,12 +21,12 @@ import { DRIVE_PLAN, depositMinorFor, depositPercentLabel, drivePlanTerms } from
 import { bookedSlots } from "@/lib/leads";
 import { liveReportFor } from "@/lib/repositories/inspections";
 import { listedVehicleSlugs, PAGE_SIZE, searchTerms, similarVehicles, vehicleBySlug } from "@/lib/repositories/vehicles";
-import { shareImageUrl } from "@/lib/media";
+import { sharePhoto } from "@/lib/media";
 import { breadcrumbJsonLd, dealerJsonLd, jsonLdScript, vehicleJsonLd } from "@/lib/seo/structured-data";
 import { modelFamily, termFor, termHref } from "@/lib/seo/search-terms";
 import { carTitle, compareLinks } from "@/lib/seo/titles";
-import { PAY_SAFELY, pageAddress, site, siteUrl, whatsappLink } from "@/lib/site";
-import { CONDITION_LABEL, drivePlanBalance, drivePlanDeposit, priceLabel, specLine, specRows, vehicleTitle } from "@/lib/vehicle";
+import { OPEN_TO_SEARCH, PAY_SAFELY, pageAddress, site, siteUrl, whatsappLink } from "@/lib/site";
+import { CONDITION_LABEL, drivePlanBalance, drivePlanDeposit, photoAlt, priceLabel, specLine, specRows, vehicleTitle } from "@/lib/vehicle";
 
 /**
  * What "Tell me when another one arrives" asks the Sourcing Desk for: the car's family, not its exact listing
@@ -77,11 +77,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     // A sold car keeps its page for anyone holding the link, but is not offered
     // to search engines as something to buy.
-    robots: v.status === "sold" ? { index: false, follow: true } : undefined,
+    robots: v.status === "sold" ? { index: false, follow: true } : OPEN_TO_SEARCH,
     ...pageAddress(`/vehicles/${v.slug}`, {
       title: `${title} · ${priceLabel(v)}`,
       description,
-      images: cover ? [{ url: shareImageUrl(cover.url), width: 1200, height: 630, alt: title }] : undefined,
+      images: sharePhoto(cover?.url, title),
     }),
   };
 }
@@ -104,8 +104,7 @@ export default async function VehiclePage({ params }: Props) {
 
   const title = vehicleTitle(v);
   const url = `${siteUrl()}/vehicles/${v.slug}`;
-  // Alt text is what Google Images reads: the car, "for sale in Lagos", and which photo.
-  const photos = media.filter((m) => m.kind === "photo").map((m, i) => ({ url: m.url, alt: `${title} for sale in Lagos${i ? ` — photo ${i + 1}` : ""}` }));
+  const photos = media.filter((m) => m.kind === "photo").map((m, i) => ({ url: m.url, alt: photoAlt(v, i) }));
   const makeTerm = termFor(v.make, null);
   const familyTerm = termFor(v.make, modelFamily(v.make, v.model));
   const trail = [

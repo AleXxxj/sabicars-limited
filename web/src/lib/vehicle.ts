@@ -37,6 +37,15 @@ export function vehicleTitle(v: Pick<Vehicle, "year" | "make" | "model">): strin
   return `${v.year} ${v.make} ${v.model}`;
 }
 
+/**
+ * What a photo of a car shows, in words: read out to a visitor who cannot see it, and read by Google Images, which finds
+ * photos by it. A bus is called one: people search for a "Hummer bus", and "Hiace Hummer 2" does not have the word.
+ */
+export function photoAlt(v: Pick<Vehicle, "year" | "make" | "model" | "body">, index = 0): string {
+  const name = v.body === "bus" && !/\bbus\b/i.test(v.model) ? `${vehicleTitle(v)} bus` : vehicleTitle(v);
+  return `${name} for sale in Lagos${index ? `, photo ${index + 1}` : ""}`;
+}
+
 export function priceLabel(v: Pick<Vehicle, "priceMinor">): string {
   return v.priceMinor ? formatNaira(v.priceMinor) : "Price on request";
 }

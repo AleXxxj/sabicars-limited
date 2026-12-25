@@ -3,7 +3,7 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import { VehicleImage } from "@/components/VehicleImage";
 import { VEHICLE_PLACEHOLDER } from "@/lib/media";
 import type { ArrivalCard, CardVehicle, PriceDropCard } from "@/lib/repositories/vehicles";
-import { priceLabel, vehicleTitle } from "@/lib/vehicle";
+import { photoAlt, priceLabel, vehicleTitle } from "@/lib/vehicle";
 
 const lagos = { timeZone: "Africa/Lagos" } as const;
 const sameDay = (a: Date, b: Date) => a.toLocaleDateString("en-NG", { ...lagos }) === b.toLocaleDateString("en-NG", { ...lagos });
@@ -95,7 +95,7 @@ function Mini({ car, note, was = null, noteClass = "text-text-muted" }: { car: C
         <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-surface-2">
           <VehicleImage
             src={car.cover?.url ?? VEHICLE_PLACEHOLDER}
-            alt={car.cover?.alt ?? vehicleTitle(car)}
+            alt={car.cover ? photoAlt(car) : vehicleTitle(car)}
             fill
             sizes="(min-width: 1024px) 15vw, (min-width: 768px) 22vw, 45vw"
             className="object-cover transition-transform duration-[var(--duration-slow)] ease-[var(--ease-out)] group-hover:scale-[1.04]"

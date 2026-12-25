@@ -57,6 +57,30 @@ test.describe("Pages", () => {
     await expect(page.getByRole("main").getByRole("link", { name: "Request a car" }), "the wrong-address page offers no request").toHaveAttribute("href", "/find");
   });
 
+  // On 25 December 2026 our line for "hummer bus" stood on Google with no photo, among nine photos and Jiji's, and read
+  // "Starting price ₦24MStarting price": these pages named the logo card as their picture, and one wrote its words twice.
+  for (const path of ["/hummer-bus", "/vehicles", "/buy/toyota"]) {
+    test(`${path} gives search engines a car's photo, to show large`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('meta[name="robots"]'), `${path} does not let its photo be shown large`).toHaveAttribute("content", /max-image-preview:large/);
+      await expect(page.locator('meta[property="og:image"]'), `${path} names the logo card, not a car`).toHaveAttribute("content", /^https:\/\/res\.cloudinary\.com\//);
+    });
+  }
+
+  test("“What is a Hummer bus?” shows one", async ({ page }) => {
+    await page.goto("/hummer-bus");
+    await page.getByRole("link", { name: "What is a Hummer bus?" }).click();
+    await page.waitForURL(/\/ask\//);
+    await expect(page.getByRole("main").getByRole("img", { name: /bus for sale in Lagos/ }), "the answer explains the Hummer bus without a photo of one").toBeVisible();
+  });
+
+  test("the Hummer page writes each label once", async ({ page }) => {
+    await page.goto("/hummer-bus");
+    const glance = page.getByRole("region", { name: "At a glance" });
+    await expect(glance.locator("dt"), "a box lost its label").toHaveCount(3);
+    expect((await glance.textContent())?.split("Starting price").length, "a label is written twice, and search engines print both").toBe(2);
+  });
+
   for (const { path, headline } of PAGES) {
     test(`${path} opens with its headline`, async ({ page }) => {
       const faults = watchForFaults(page);

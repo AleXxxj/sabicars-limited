@@ -10,9 +10,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { comparisonLinks, compareSummary, differences } from "../src/lib/compare";
+import { sharePhoto } from "../src/lib/media";
 import type { VehicleWithCover } from "../src/lib/repositories/vehicles";
 import { INDEXNOW_KEY, indexNowMessage } from "../src/lib/seo/indexnow";
 import { modelFamily, onlyModelOf, termFor, termHref } from "../src/lib/seo/search-terms";
+import { mainPhotoJsonLd } from "../src/lib/seo/structured-data";
 import {
   carTitle,
   compareDescription,
@@ -31,6 +33,7 @@ import {
   termTitle,
   TITLE_ROOM,
 } from "../src/lib/seo/titles";
+import { photoAlt } from "../src/lib/vehicle";
 
 let failed = 0;
 let checks = 0;
@@ -150,6 +153,20 @@ for (const c of cars) {
   if (twin) check(`${c.slug} and ${twin} have titles of their own`, isTwinComparison([c, car(twin)]) && c.priceMinor === car(twin).priceMinor, title);
   titles.set(title, c.slug);
 }
+
+/* ── Photos ───────────────────────────────────────────────────────────── */
+
+check("a Hummer's photo says it is a bus", photoAlt(car("2019-toyota-hiace-hummer-2")) === "2019 Toyota Hiace Hummer 2 bus for sale in Lagos", photoAlt(car("2019-toyota-hiace-hummer-2")));
+check("and which photo it is", photoAlt(car("2007-toyota-hiace-hummer-1"), 11) === "2007 Toyota Hiace (Hummer 1) bus for sale in Lagos, photo 12", photoAlt(car("2007-toyota-hiace-hummer-1"), 11));
+check("a car's does not", photoAlt(car("2018-toyota-highlander")) === "2018 Toyota Highlander for sale in Lagos");
+check("a bus is not called one twice", photoAlt({ year: 2015, make: "Toyota", model: "Coaster Bus", body: "bus" }) === "2015 Toyota Coaster Bus for sale in Lagos");
+for (const c of cars) reads(`the words of ${c.slug}'s photo`, photoAlt(c, 1));
+check("a page with no photo keeps the logo card", sharePhoto(null, "x") === undefined && sharePhoto(undefined, "x") === undefined);
+const photo = "https://res.cloudinary.com/dbmtqpex2/image/upload/v1/sabicars/a.jpg";
+check("a shared link's picture has our logo on it", /l_brand:photo-mark/.test(sharePhoto(photo, "x")![0].url));
+const [forGoogle] = mainPhotoJsonLd("/hummer-bus", photo);
+check("and Google is given the whole photo, logo and all, for the page's full address", /^https:\/\/[^/]+\/hummer-bus$/.test(forGoogle.url) && /c_limit,w_1600/.test(forGoogle.primaryImageOfPage) && /l_brand:photo-mark/.test(forGoogle.primaryImageOfPage), JSON.stringify(forGoogle));
+check("or none, when there is none", mainPhotoJsonLd("/x", null).length === 0);
 
 /* ── Makes and models ─────────────────────────────────────────────────── */
 

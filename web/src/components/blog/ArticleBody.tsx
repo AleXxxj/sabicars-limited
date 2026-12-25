@@ -455,9 +455,9 @@ function render(b: Block, i: number, isLede: boolean): React.ReactNode {
           className="group wide spaced surface-card flex flex-wrap items-center justify-between gap-6 p-6 !no-underline md:p-8"
         >
           <span>
-            <span className="block font-display text-[1.7rem] leading-tight text-text-primary">{c.title}</span>
+            <span className="block font-display text-[1.7rem] leading-tight text-text-primary">{c.title}</span>{" "}
             <span className="mt-1 block text-[1rem] text-text-secondary">{c.text}</span>
-          </span>
+          </span>{" "}
           <span className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(180deg,var(--orange-400),var(--orange-500))] px-6 py-3 text-[0.95rem] font-semibold text-[#090E0A]">
             {c.label} <ArrowRight aria-hidden size={17} className="transition-transform group-hover:translate-x-1" />
           </span>

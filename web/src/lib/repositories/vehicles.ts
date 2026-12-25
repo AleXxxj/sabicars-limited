@@ -45,12 +45,12 @@ export type VehicleWithCover = Vehicle & {
  */
 export type CardVehicle = Pick<
   Vehicle,
-  "id" | "slug" | "year" | "make" | "model" | "priceMinor" | "status" | "badge" | "createdAt" | "condition" | "mileageKm" | "transmission" | "drivetrain" | "fuel" | "heldOffsite"
+  "id" | "slug" | "year" | "make" | "model" | "body" | "priceMinor" | "status" | "badge" | "createdAt" | "condition" | "mileageKm" | "transmission" | "drivetrain" | "fuel" | "heldOffsite"
 > & { cover: VehicleWithCover["cover"]; verification: VehicleWithCover["verification"] };
 
 export function toCard(v: VehicleWithCover): CardVehicle {
-  const { id, slug, year, make, model, priceMinor, status, badge, createdAt, condition, mileageKm, transmission, drivetrain, fuel, heldOffsite, cover, verification } = v;
-  return { id, slug, year, make, model, priceMinor, status, badge, createdAt, condition, mileageKm, transmission, drivetrain, fuel, heldOffsite, cover, verification };
+  const { id, slug, year, make, model, body, priceMinor, status, badge, createdAt, condition, mileageKm, transmission, drivetrain, fuel, heldOffsite, cover, verification } = v;
+  return { id, slug, year, make, model, body, priceMinor, status, badge, createdAt, condition, mileageKm, transmission, drivetrain, fuel, heldOffsite, cover, verification };
 }
 
 /* ── Reading through the data cache ────────────────────────────────────── */

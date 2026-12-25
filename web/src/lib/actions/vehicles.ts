@@ -18,6 +18,7 @@ import { refreshPublicPages } from "@/lib/public-pages";
 import { offerVehicle } from "@/lib/sourcing-engine";
 import { announcePriceDrop } from "@/lib/watch-engine";
 import { announceArrival, announcePriceCut } from "@/lib/notifications";
+import { photoAlt } from "@/lib/vehicle";
 
 export interface ActionResult {
   ok: boolean;
@@ -308,7 +309,7 @@ export async function recordPhoto(vehicleId: string, asset: UploadedAsset): Prom
     position,
     width: asset.width ?? null,
     height: asset.height ?? null,
-    alt: `${v.year} ${v.make} ${v.model} for sale in Lagos${position ? ` — photo ${position + 1}` : ""}`,
+    alt: photoAlt(v, position),
   });
   await audit(me, "vehicle", vehicleId, "photo_added", { publicId: asset.public_id });
   // The large copy with our logo on it takes Cloudinary a few seconds to make, the first time it is asked for. Asked for

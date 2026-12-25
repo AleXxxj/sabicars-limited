@@ -124,6 +124,15 @@ export function shareImageUrl(url: string, { marked = true }: { marked?: boolean
 }
 
 /**
+ * A car's photo as a page's main picture (`openGraph.images`): what WhatsApp shows with the link, and what Google is
+ * asked to put beside the page's result. Without one the page falls back to the logo card (lib/site.ts), which Google's
+ * guide says not to offer it: our line for "hummer bus" stood there with no photo between Jiji's and nine others.
+ */
+export function sharePhoto(url: string | null | undefined, alt: string) {
+  return url ? [{ url: shareImageUrl(url), width: 1200, height: 630, alt }] : undefined;
+}
+
+/**
  * The copy a partner posts or saves (/partner/cars): the same lift as every
  * photo on the site, 1280px on the long side, JPEG. Big enough for a WhatsApp
  * status or an Instagram post (both shrink anything larger), small enough that

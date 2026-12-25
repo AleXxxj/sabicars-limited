@@ -18,6 +18,7 @@ import {
   type InventoryFilters,
 } from "@/lib/inventory-filters";
 import { DRIVE_PLAN } from "@/lib/drive-plan";
+import { sharePhoto } from "@/lib/media";
 import { formatNaira } from "@/lib/money";
 import { pageAddress, site } from "@/lib/site";
 import { BODY_LABEL, CONDITION_LABEL } from "@/lib/vehicle";
@@ -45,10 +46,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   // Only the filters that make a page worth landing on from a search: sort
   // order, page number and price bands are variations of it, not new pages.
   const canonical = filtersHref({ sort: "newest", page: 1, body: f.body, segment: f.segment, make: f.make }, {});
+  // The list itself is about to ask for the same cars, and both read them from the data cache.
+  const first = (await searchInventory(f)).vehicles.find((v) => v.cover);
   return {
     title,
     description: `${heading ?? "Cars, SUVs, buses and trucks"} for sale in Lagos, Nigeria, with real photos and today’s prices. Sold by ${site.legalName} (CAC RC ${site.rcNumber}).`,
-    ...pageAddress(canonical),
+    ...pageAddress(canonical, { images: sharePhoto(first?.cover?.url, `${heading ?? "Cars"} for sale in Lagos`) }),
     // What one visitor typed, or saved on their own phone, is no page for a search engine; the cars' own pages are.
     ...((f.q || savedViewIn(raw)) && { robots: { index: false, follow: true } }),
   };

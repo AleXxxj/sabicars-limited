@@ -5,7 +5,7 @@ import { MARK_SVG, WORDMARK_SVG } from "@/lib/brand-marks";
 import { CHUNK_CURE_SCRIPT } from "@/lib/chunk-cure";
 import { archivo } from "@/lib/fonts";
 import { PARTNER_FLAG_SCRIPT } from "@/lib/partner-flag";
-import { site, siteUrl } from "@/lib/site";
+import { OPEN_TO_SEARCH, site, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 /**
@@ -23,6 +23,7 @@ export const metadata: Metadata = {
   description:
     `Toyota Hiace Hummer buses, SUVs, cars and trucks for sale in Lagos, with real photos and prices. Pay in full or from 40% down. ${site.legalName}, RC ${site.rcNumber}.`,
   applicationName: site.name,
+  robots: OPEN_TO_SEARCH,
   openGraph: { siteName: site.name, type: "website", locale: "en_NG" },
   /** Proves to Meta that the company owns this domain (business verification, WhatsApp). Public by design; keep it, Meta checks again. */
   verification: { other: { "facebook-domain-verification": "1z5bviaxefd8twpos8r1k6z489tzfe" } },

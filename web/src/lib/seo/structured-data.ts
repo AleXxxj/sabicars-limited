@@ -23,13 +23,15 @@ const AVAILABILITY: Record<Vehicle["status"], string> = {
   unlisted: "https://schema.org/Discontinued",
 };
 
+/** How others write the name: the logo, people's searches ("sabi car"), and the Google Maps listing. */
+export const OTHER_NAMES = ["SabiCars", "Sabi Cars", "Sabicars Autos"];
+
 export function dealerJsonLd() {
   return {
     "@type": "AutoDealer",
     "@id": `${siteUrl()}/#dealer`,
     name: site.name,
-    /** How others write the name: the logo, people's searches, and the Google Maps listing. */
-    alternateName: ["SabiCars", "Sabi Cars", "Sabicars Autos"],
+    alternateName: OTHER_NAMES,
     legalName: site.legalName,
     identifier: { "@type": "PropertyValue", propertyID: "CAC RC", value: site.rcNumber },
     /** From the CAC certificate. */
@@ -118,6 +120,15 @@ export function itemListJsonLd(name: string, items: { name: string; path: string
     numberOfItems: items.length,
     itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: `${siteUrl()}${it.path}` })),
   };
+}
+
+/**
+ * The photo Google is asked to put beside a page's result: a car's, whole. The picture a shared link shows (og:image) is
+ * cut wide, which takes the roof off a bus photographed upright. The address is the one the car's own page and the
+ * sitemap give for the same photo. Nothing for a page without one.
+ */
+export function mainPhotoJsonLd(path: string, photo: string | null | undefined) {
+  return photo ? [{ "@context": "https://schema.org", "@type": "WebPage", url: `${siteUrl()}${path}`, primaryImageOfPage: masterSource(photo) }] : [];
 }
 
 /**

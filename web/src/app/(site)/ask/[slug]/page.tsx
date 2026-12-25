@@ -3,10 +3,14 @@ import Link from "@/components/IntentLink";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { AskButton } from "@/components/assistant/AskButton";
 import { MessageText } from "@/components/assistant/MessageText";
+import { CarPhotoLink } from "@/components/CarPhotoLink";
 import { GONE_ROBOTS, NotFoundScreen, PAGE_GONE } from "@/components/site/NotFoundScreen";
+import { sharePhoto } from "@/lib/media";
 import { answerBySlug, publishedAnswers } from "@/lib/repositories/ask";
-import { breadcrumbJsonLd, faqJsonLd, jsonLdScript } from "@/lib/seo/structured-data";
+import { hummerBuses } from "@/lib/repositories/vehicles";
+import { breadcrumbJsonLd, faqJsonLd, jsonLdScript, mainPhotoJsonLd } from "@/lib/seo/structured-data";
 import { pageAddress } from "@/lib/site";
+import { photoAlt } from "@/lib/vehicle";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,14 +27,23 @@ const plain = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+/**
+ * The bus shown with an answer that leads to our Hummer buses: words alone answer half of "What is a Hummer bus?". Google
+ * showed that page often and almost nobody chose it: it had no photo to put beside it, because the page had none.
+ */
+async function busFor(answer: string) {
+  return answer.includes("](/hummer-bus)") ? ((await hummerBuses()).find((b) => b.cover) ?? null) : null;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = await answerBySlug((await params).slug);
   if (!a) return { title: "Answer not found", robots: GONE_ROBOTS };
   const description = plain(a.answer).slice(0, 158);
+  const bus = await busFor(a.answer);
   return {
     title: a.question,
     description,
-    ...pageAddress(`/ask/${a.slug}`, { title: a.question, description, type: "article" }),
+    ...pageAddress(`/ask/${a.slug}`, { title: a.question, description, type: "article", images: bus ? sharePhoto(bus.cover?.url, photoAlt(bus)) : undefined }),
   };
 }
 
@@ -38,6 +51,7 @@ export default async function AskAnswerPage({ params }: Props) {
   const a = await answerBySlug((await params).slug);
   if (!a) return <NotFoundScreen {...PAGE_GONE} />;
   const others = (await publishedAnswers()).filter((o) => o.id !== a.id).slice(0, 6);
+  const bus = await busFor(a.answer);
 
   return (
     <article className="mx-auto max-w-3xl px-5 pt-10 pb-20 md:px-10 md:pt-16">
@@ -51,6 +65,7 @@ export default async function AskAnswerPage({ params }: Props) {
               { name: "Help", path: "/ask" },
               { name: a.question, path: `/ask/${a.slug}` },
             ]),
+            ...mainPhotoJsonLd(`/ask/${a.slug}`, bus?.cover?.url),
           ]),
         }}
       />
@@ -60,6 +75,7 @@ export default async function AskAnswerPage({ params }: Props) {
         </Link>
       </nav>
       <h1 className="mt-5 text-display-2">{a.question}</h1>
+      {bus && <CarPhotoLink car={bus} priority sizes="(min-width: 768px) 43rem, 100vw" className="mt-8 aspect-[4/3] sm:aspect-[3/2]" />}
       <div className="mt-8 text-lg leading-relaxed text-text-secondary [&_a]:text-green-300 [&_a]:underline [&_a]:decoration-green-500/40 [&_a]:underline-offset-4 hover:[&_a]:text-green-200 [&_strong]:font-semibold [&_strong]:text-text-primary">
         <MessageText text={a.answer} />
       </div>

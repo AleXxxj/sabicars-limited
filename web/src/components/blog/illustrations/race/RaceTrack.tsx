@@ -546,7 +546,7 @@ export function RaceTrack({
               style={{ top: sky + laneH * i + 4 }}
             >
               <span className="size-2 rounded-full border border-white/40" style={{ background: r.color }} />
-              {r.label}
+              {r.label}{" "}
               {r.sub && !compact && <span className="font-normal text-white/55">{r.sub}</span>}
               {(racing || phase === "done") && place >= 0 && (
                 <span

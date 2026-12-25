@@ -5,7 +5,7 @@ import { VEHICLE_PLACEHOLDER } from "@/lib/media";
 import { VehicleImage } from "@/components/VehicleImage";
 import { SaveButton } from "@/components/saved/SaveButton";
 import { DEFAULT_ESTIMATE_MONTHS, DRIVE_PLAN } from "@/lib/drive-plan";
-import { badgeFor, drivePlanDeposit, drivePlanDepositLabel, drivePlanMonthly, priceLabel, specLine } from "@/lib/vehicle";
+import { badgeFor, drivePlanDeposit, drivePlanDepositLabel, drivePlanMonthly, photoAlt, priceLabel, specLine, vehicleTitle } from "@/lib/vehicle";
 
 /**
  * A vehicle as it appears in a grid.
@@ -42,7 +42,7 @@ export function VehicleCard({
       <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
         <VehicleImage
           src={v.cover?.url ?? VEHICLE_PLACEHOLDER}
-          alt={v.cover?.alt ?? `${v.year} ${v.make} ${v.model}`}
+          alt={v.cover ? photoAlt(v) : vehicleTitle(v)}
           fill
           priority={priority}
           sizes="(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw"

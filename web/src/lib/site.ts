@@ -125,6 +125,15 @@ export function siteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? (production ? `https://${production}` : `https://${site.domain}`)).replace(/\/+$/, "");
 }
 
+/**
+ * For a page search engines may list: they may show its photo large beside the result. Google shows a small one, or
+ * none, unless a page says so.
+ *
+ * The layout gives this to every page. A page whose `robots` depends on its car has to name it for the open case:
+ * whatever a page returns as `robots`, undefined too, replaces the layout's.
+ */
+export const OPEN_TO_SEARCH: Metadata["robots"] = { "max-image-preview": "large" };
+
 type OpenGraph = NonNullable<Metadata["openGraph"]>;
 
 /** The preview image for a page that has no photo of its own (app/opengraph-image.png). */

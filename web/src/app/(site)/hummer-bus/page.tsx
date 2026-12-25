@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "@/components/IntentLink";
 import { ArrowRight, BadgeCheck, Eye, Truck, Wallet } from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { PageIntro } from "@/components/site/PageIntro";
 import { ButtonLink } from "@/components/ui/Button";
 import { VehicleCard } from "@/components/VehicleCard";
+import { sharePhoto } from "@/lib/media";
 import { formatNaira } from "@/lib/money";
 import { hummerBuses } from "@/lib/repositories/vehicles";
-import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript } from "@/lib/seo/structured-data";
+import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript, mainPhotoJsonLd } from "@/lib/seo/structured-data";
 import { HUMMER_TITLE, hummerDescription, hummerPrices, priceSpan } from "@/lib/seo/titles";
 import { pageAddress } from "@/lib/site";
 import { depositMinorFor } from "@/lib/drive-plan";
@@ -15,8 +17,16 @@ import { vehicleTitle } from "@/lib/vehicle";
 
 export const revalidate = 300;
 
+/** The photo that stands for the page: the first bus that has one. The Hummers come before the older Hiaces, newest first. */
+const mainPhoto = (buses: Awaited<ReturnType<typeof hummerBuses>>) => buses.find((b) => b.cover)?.cover?.url ?? null;
+
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: HUMMER_TITLE, description: hummerDescription(hummerPrices(await hummerBuses())), ...pageAddress("/hummer-bus") };
+  const buses = await hummerBuses();
+  return {
+    title: HUMMER_TITLE,
+    description: hummerDescription(hummerPrices(buses)),
+    ...pageAddress("/hummer-bus", { images: sharePhoto(mainPhoto(buses), "Toyota Hiace Hummer bus for sale in Lagos") }),
+  };
 }
 
 /** What separates the three, as our guide and our answer on /ask have it. The names are the market's, not Toyota's. */
@@ -48,7 +58,7 @@ export default async function HummerBusPage() {
   const hummers = buses.filter((b) => /hum+er/i.test(b.model));
   // Prices quoted for the Hummers themselves; the older short Hiace would understate them.
   const priced = (hummers.length ? hummers : buses).filter((b) => b.priceMinor).sort((a, b) => a.priceMinor! - b.priceMinor!);
-  const cover = hummers.find((b) => b.cover)?.cover?.url ?? buses.find((b) => b.cover)?.cover?.url ?? null;
+  const cover = mainPhoto(buses);
   const from = priced[0]?.priceMinor ?? null;
   // Each bus at its own deposit tier; a pre-2008 bus is cash only and does not set the figure.
   const depositFrom = priced.map((b) => depositMinorFor(b.priceMinor, b.year)).filter((d): d is number => d !== null).sort((a, b) => a - b)[0] ?? null;
@@ -69,6 +79,7 @@ export default async function HummerBusPage() {
               { name: "Hummer buses", path: "/hummer-bus" },
             ]),
             itemListJsonLd("Toyota Hiace Hummer buses for sale in Lagos", buses.map((b) => ({ name: vehicleTitle(b), path: `/vehicles/${b.slug}` }))),
+            ...mainPhotoJsonLd("/hummer-bus", cover),
           ]),
         }}
       />
@@ -86,13 +97,12 @@ export default async function HummerBusPage() {
             [from ? formatNaira(from, { compact: true }) : "—", "Starting price"],
             [depositFrom ? formatNaira(depositFrom, { compact: true }) : "—", "Lowest Drive Plan deposit"],
           ].map(([value, label]) => (
-            <div key={label} className="glass min-w-0 rounded-2xl p-3 min-[400px]:p-4 md:p-6">
-              <dt className="sr-only">{label}</dt>
-              <dd>
-                {/* Three boxes across a phone are about 70px inside: the figure is sized from the screen so "₦9.6M" fits. */}
-                <span className="figures block font-display text-[clamp(1.05rem,5.2vw,1.9rem)] leading-none md:text-[2.75rem]">{value}</span>
-                <span className="mt-2 block text-[0.8rem] leading-snug text-text-secondary">{label}</span>
-              </dd>
+            // The label comes first in the page and is drawn under its figure, so it is written once. It was written twice,
+            // once for screen readers, and Google printed both: "Starting price ₦24MStarting price".
+            <div key={label} className="glass flex min-w-0 flex-col-reverse justify-end rounded-2xl p-3 min-[400px]:p-4 md:p-6">
+              <dt className="mt-2 text-[0.8rem] leading-snug text-text-secondary">{label}</dt>
+              {/* Three boxes across a phone are about 70px inside: the figure is sized from the screen so "₦9.6M" fits. */}
+              <dd className="figures font-display text-[clamp(1.05rem,5.2vw,1.9rem)] leading-none md:text-[2.75rem]">{value}</dd>
             </div>
           ))}
         </dl>
@@ -112,14 +122,16 @@ export default async function HummerBusPage() {
                 <p className="mt-3 text-sm leading-relaxed text-text-secondary">{TYPES[t.type]}</p>
                 <p className="mt-auto flex flex-wrap gap-2 pt-4">
                   {t.buses.map((b) => (
-                    <Link
-                      key={b.id}
-                      href={`/vehicles/${b.slug}`}
-                      aria-label={`${b.year} Toyota Hiace ${t.label}, ${formatNaira(b.priceMinor!)}`}
-                      className="figures inline-flex min-h-11 items-center rounded-full border border-border-default px-4 text-sm font-semibold text-text-primary transition-colors hover:border-green-500/40 hover:text-green-200"
-                    >
-                      {b.year}
-                    </Link>
+                    // The space keeps two years apart for search engines, which do not see that each is a button of its own.
+                    <Fragment key={b.id}>
+                      <Link
+                        href={`/vehicles/${b.slug}`}
+                        aria-label={`${b.year} Toyota Hiace ${t.label}, ${formatNaira(b.priceMinor!)}`}
+                        className="figures inline-flex min-h-11 items-center rounded-full border border-border-default px-4 text-sm font-semibold text-text-primary transition-colors hover:border-green-500/40 hover:text-green-200"
+                      >
+                        {b.year}
+                      </Link>{" "}
+                    </Fragment>
                   ))}
                 </p>
               </li>
@@ -195,12 +207,12 @@ export default async function HummerBusPage() {
         <div className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-20">
           <Link href="/blog/toyota-hiace-hummer-bus-buyers-guide" className="surface-card group flex flex-wrap items-center justify-between gap-6 p-6 md:p-10">
             <span className="max-w-2xl">
-              <span className="kicker">Buying guide</span>
+              <span className="kicker">Buying guide</span>{" "}
               <span className="mt-3 block font-display text-[1.9rem] leading-tight text-text-primary group-hover:text-green-100 md:text-[2.3rem]">
                 How to tell a good Hummer bus from a tired one — before you pay a kobo.
-              </span>
+              </span>{" "}
               <span className="mt-2 block text-text-secondary">Six places to look, the papers to ask for, and whether it will pay for itself on your route.</span>
-            </span>
+            </span>{" "}
             <span className="inline-flex items-center gap-2 font-semibold text-green-300 group-hover:text-green-200">
               Read the guide <ArrowRight aria-hidden size={18} className="transition-transform group-hover:translate-x-1" />
             </span>

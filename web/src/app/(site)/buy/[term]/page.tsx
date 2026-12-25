@@ -7,12 +7,13 @@ import { PriceRow } from "@/components/site/PriceRow";
 import { ButtonLink } from "@/components/ui/Button";
 import { VehicleCard } from "@/components/VehicleCard";
 import { GONE_ROBOTS, NotFoundScreen, PAGE_GONE } from "@/components/site/NotFoundScreen";
+import { sharePhoto } from "@/lib/media";
 import { formatNaira } from "@/lib/money";
 import { searchTerms, vehiclesForTerm } from "@/lib/repositories/vehicles";
 import { onlyModelOf, termHref } from "@/lib/seo/search-terms";
-import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript } from "@/lib/seo/structured-data";
+import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript, mainPhotoJsonLd } from "@/lib/seo/structured-data";
 import { priceFrom, pricesByYear, termDescription, termName, termTitle } from "@/lib/seo/titles";
-import { pageAddress } from "@/lib/site";
+import { OPEN_TO_SEARCH, pageAddress } from "@/lib/site";
 import { depositMinorFor } from "@/lib/drive-plan";
 import { vehicleTitle } from "@/lib/vehicle";
 
@@ -31,6 +32,9 @@ async function find(slug: string) {
 
 type TermStock = Awaited<ReturnType<typeof searchTerms>>[number];
 
+/** The photo that stands for the page: its first car's that has one. */
+const mainPhoto = (cars: Awaited<ReturnType<typeof vehiclesForTerm>>) => cars.find((c) => c.cover)?.cover?.url ?? null;
+
 /** The models of a make on sale now, most cars first; none for a model's own page. */
 const modelsOf = (term: TermStock, all: TermStock[]) => all.filter((t) => t.make === term.make && t.family && t.slug !== term.slug && t.inStock > 0);
 
@@ -44,13 +48,14 @@ async function pricesFor(term: TermStock, all: TermStock[]) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { term, all } = await find((await params).term);
   if (!term) return { title: "Page not found", robots: GONE_ROBOTS };
+  const photo = mainPhoto(await vehiclesForTerm(term));
   return {
     title: termTitle(term),
     description: termDescription(term, await pricesFor(term, all)),
     // A make with one model on sale: its page and the model's say the same, so the model's is the one to list.
-    ...pageAddress(termHref(onlyModelOf(term, all)?.slug ?? term.slug)),
+    ...pageAddress(termHref(onlyModelOf(term, all)?.slug ?? term.slug), { images: sharePhoto(photo, `${termName(term)} for sale in Lagos`) }),
     // A sold-out family keeps its page for people who search for it, but is not offered to search engines empty.
-    robots: term.inStock ? undefined : { index: false, follow: true },
+    robots: term.inStock ? OPEN_TO_SEARCH : { index: false, follow: true },
   };
 }
 
@@ -72,7 +77,7 @@ export default async function TermPage({ params }: Props) {
   const name = termName(term);
   const title = `${name} for sale in Lagos`;
   const prices = await pricesFor(term, all);
-  const cover = cars.find((c) => c.cover)?.cover?.url ?? null;
+  const cover = mainPhoto(cars);
   // The lowest deposit among these cars, each at its own tier (lib/drive-plan.ts); none if every one is too old for the plan.
   const deposit = cars.map((c) => depositMinorFor(c.priceMinor, c.year)).filter((d): d is number => d !== null).sort((a, b) => a - b)[0] ?? null;
   // On a make's page the price line at the top has its models already; its foot names only what the line leaves out.
@@ -97,6 +102,7 @@ export default async function TermPage({ params }: Props) {
           __html: jsonLdScript([
             breadcrumbJsonLd(trail),
             itemListJsonLd(title, cars.map((c) => ({ name: vehicleTitle(c), path: `/vehicles/${c.slug}` }))),
+            ...mainPhotoJsonLd(termHref(term.slug), cover),
           ]),
         }}
       />

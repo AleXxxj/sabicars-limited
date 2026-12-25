@@ -239,7 +239,8 @@ export function HiaceFamilyRace({ stock }: { stock: FamilyStock }) {
             >
               <span aria-hidden className="h-3.5 w-6 shrink-0 rounded-[4px] border border-white/25" style={{ background: m.color }} />
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block font-semibold">{m.name.replace(" (square face)", "")}</span>
+                {/* The space is for search engines, which read the page without our styling: "Hummer 1" and "2.0" must not meet. */}
+                <span className="block font-semibold">{m.name.replace(" (square face)", "")}</span>{" "}
                 <span className="block text-xs opacity-80">
                   {engineShort(m)} · {m.seats} seats
                 </span>

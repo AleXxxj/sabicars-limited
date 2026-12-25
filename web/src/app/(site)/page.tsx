@@ -6,6 +6,7 @@ import { Fragment } from "react";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { Address } from "@/components/site/Address";
 import { VehicleCard } from "@/components/VehicleCard";
+import { CarPhotoLink } from "@/components/CarPhotoLink";
 import { VehicleImage } from "@/components/VehicleImage";
 import { DrivePlanFinder } from "@/components/home/DrivePlanFinder";
 import { HeroSlides } from "@/components/home/HeroSlides";
@@ -57,11 +58,11 @@ import { reviewSummary } from "@/lib/repositories/reviews";
 import { Stars } from "@/components/reviews/Stars";
 import { latestPosts } from "@/lib/repositories/blog";
 import { formatNaira } from "@/lib/money";
-import { dealerJsonLd, jsonLdScript } from "@/lib/seo/structured-data";
+import { dealerJsonLd, jsonLdScript, OTHER_NAMES } from "@/lib/seo/structured-data";
 import { pageAddress, site, siteUrl } from "@/lib/site";
 import { DRIVE_PLAN, depositMinorFor } from "@/lib/drive-plan";
 import type { HeroSlideKey } from "@/lib/hero-slides";
-import { priceLabel, vehicleTitle } from "@/lib/vehicle";
+import { photoAlt, priceLabel, vehicleTitle } from "@/lib/vehicle";
 
 /**
  * Rebuilt every five minutes, and immediately whenever staff change a vehicle
@@ -251,7 +252,7 @@ export default async function Home() {
         dangerouslySetInnerHTML={{
           __html: jsonLdScript({
             "@context": "https://schema.org",
-            "@graph": [dealerJsonLd(), { "@type": "WebSite", "@id": `${siteUrl()}/#website`, url: siteUrl(), name: site.name, publisher: { "@id": `${siteUrl()}/#dealer` } }],
+            "@graph": [dealerJsonLd(), { "@type": "WebSite", "@id": `${siteUrl()}/#website`, url: siteUrl(), name: site.name, alternateName: OTHER_NAMES, publisher: { "@id": `${siteUrl()}/#dealer` } }],
           }),
         }}
       />
@@ -388,28 +389,14 @@ export default async function Home() {
             </ScrollReveal>
 
             <ScrollReveal delay={120}>
-              <Link href={`/vehicles/${hummers[0].slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-3xl border border-white/[0.08] shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)]">
-                {/* plain: the name and price lie across the foot of the photo, where the logo would be. The small ones match it. */}
-                <VehicleImage
-                  plain
-                  src={hummers[0].cover!.url}
-                  alt={vehicleTitle(hummers[0])}
-                  fill
-                  sizes="(min-width: 1024px) 55vw, 100vw"
-                  className="object-cover transition-transform duration-[var(--duration-slow)] ease-[var(--ease-out)] group-hover:scale-[1.03]"
-                />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#090E0A]/80 via-transparent to-transparent" />
-                <span className="glass absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm text-white">
-                  <span className="truncate">{vehicleTitle(hummers[0])}</span>
-                  <span className="figures shrink-0 font-semibold text-green-200">{priceLabel(hummers[0])}</span>
-                </span>
-              </Link>
+              {/* No logo on its photo: the name and price lie there. The small ones below match it. */}
+              <CarPhotoLink car={hummers[0]} sizes="(min-width: 1024px) 55vw, 100vw" className="aspect-[4/3] shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)]" />
               {hummers.length > 1 && (
                 <ul className="mt-3 grid grid-cols-3 gap-3">
                   {hummers.slice(1, 4).map((b) => (
                     <li key={b.id}>
                       <Link href={`/vehicles/${b.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-xl border border-white/[0.08]">
-                        <VehicleImage plain src={b.cover!.url} alt={vehicleTitle(b)} fill sizes="(min-width: 1024px) 18vw, 30vw" className="object-cover transition-transform group-hover:scale-[1.05]" />
+                        <VehicleImage plain src={b.cover!.url} alt={photoAlt(b)} fill sizes="(min-width: 1024px) 18vw, 30vw" className="object-cover transition-transform group-hover:scale-[1.05]" />
                         <span className="figures absolute bottom-1.5 left-1.5 rounded-full bg-[#090E0A]/75 px-2 py-0.5 text-[0.7rem] text-white">{b.year}</span>
                       </Link>
                     </li>
