@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 const SUPPLY = [
-  ["Toyota Hiace buses", "Nigeria’s everyday bus, including the high-roof model people call the “Hummer”, which Sabicars is known for."],
+  ["Toyota Hiace buses", "Nigeria’s everyday bus, including the big ones people call the “Hummer”, which Sabicars is known for."],
   ["Coasters and larger buses", "For bigger groups, longer trips and staff buses for a whole organisation."],
   ["SUVs", "For senior staff, security teams and staff who work outside the city."],
   ["Staff and saloon cars", "Reliable cars for managers and staff, all of the same kind."],

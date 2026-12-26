@@ -7,8 +7,8 @@ const SPOTS = [
   {
     x: 430,
     y: 63,
-    title: "The high roof",
-    text: "The roof that gives the Hummer its name and its headroom. Check the roof lining inside for water stains: a leaking seal is cheap to fix and expensive to ignore.",
+    title: "The roof",
+    text: "Get in and look up. Water stains on the roof lining mean a leaking seal, which is cheap to fix and expensive to ignore.",
   },
   {
     x: 338,
@@ -67,7 +67,7 @@ export function HummerAnatomy() {
         ref={box}
         viewBox="40 28 740 312"
         role="img"
-        aria-label="Side view of a Toyota Hiace high-roof bus with six numbered inspection points"
+        aria-label="Side view of a Toyota Hiace Hummer bus with six numbered inspection points"
         className="w-full"
       >
         <defs>

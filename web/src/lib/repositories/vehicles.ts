@@ -152,7 +152,7 @@ export interface CategoryTile {
 /**
  * Tile photographs chosen by eye (26 Sep 2026), because the best photo of a
  * category is rarely its newest car's cover: a clean saloon for cars, the
- * high roof that gives the Hummer bus its name, and the truck's best angle. Each
+ * tallest of the Hummer buses, and the truck's best angle. Each
  * falls back to the automatic choice as soon as that vehicle is no longer
  * listed. Replace when better photography arrives (an admin control for this
  * belongs with the media work).
@@ -348,8 +348,8 @@ export async function stockMatching(
 }
 
 /**
- * The Toyota Hiace high-roof — the "Hummer bus" (spelt "Humer" in some
- * listings) — Sabicars' signature vehicle, then any other Hiace. Hummers first.
+ * The big Toyota Hiace the market calls the "Hummer bus" (spelt "Humer" in some
+ * listings), Sabicars' signature vehicle, then any other Hiace. Hummers first.
  */
 export async function hummerBuses(): Promise<VehicleWithCover[]> {
   const isHummer = sql`${vehicles.model} ~* 'hum+er'`;

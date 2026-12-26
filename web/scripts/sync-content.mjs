@@ -34,9 +34,16 @@ if (!base) {
 }
 const diff = execFileSync("git", ["diff", "-U0", base, "--", "src/content"], { cwd: join(here, ".."), encoding: "utf8" });
 
-/** The string on a changed source line: after `key: "` or `key: \``, up to its closing quote when that is on the same line. */
+/**
+ * The words on a changed source line, up to their closing quote when that is on the same line. Three shapes hold words:
+ * `key: "…"`, a bullet of a list (an indented line that is only the string), and a later paragraph of an answer, which
+ * starts at the margin because it sits inside a `…` string. Code never starts at the margin with a word or a quote mark
+ * of ours, except `import`, `export` and `const`.
+ */
 function valueOf(line) {
-  const m = line.slice(1).match(/^\s*(?:text|a|q|answer|question|title|standfirst):\s*(["`])(.*)$/);
+  const src = line.slice(1);
+  if (/^[\p{L}\p{N}“‘*[]/u.test(src) && !/^(import|export|const|let|function|type|interface)\b/.test(src)) return src.replace(/`,?\s*$/, "");
+  const m = src.match(/^\s*(?:(?:text|a|q|answer|question|title|standfirst|alt|caption):\s*|(?=["`].*["`],?\s*$))(["`])(.*)$/);
   if (!m) return null;
   let v = m[2];
   const close = v.lastIndexOf(m[1]);

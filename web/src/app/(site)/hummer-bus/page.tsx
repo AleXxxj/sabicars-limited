@@ -31,9 +31,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** What separates the three, as our guide and our answer on /ask have it. The names are the market's, not Toyota's. */
 const TYPES: Record<1 | 2 | 3, string> = {
-  1: "2.0 petrol engine. Usually 16 seats.",
-  2: "Stronger 2.7 petrol engine. Usually 18 seats.",
-  3: "The same 2.7 engine in the roomiest body. Usually 18 seats.",
+  1: "The lower roof and a 2.0 petrol engine. Usually 16 seats.",
+  2: "A taller roof and a stronger 2.7 petrol engine. Usually 18 seats.",
+  3: "The highest roof and the longest cabin, with the same 2.7 engine. Usually 18 seats.",
 };
 
 const WHY = [
@@ -44,7 +44,7 @@ const WHY = [
 ];
 
 /**
- * The Hummer bus — the Toyota Hiace high-roof, Sabicars' signature vehicle.
+ * The Hummer bus: the big Toyota Hiace, Sabicars' signature vehicle.
  *
  * Its one job: be the page Nigeria finds when it searches for a Hummer bus,
  * and turn that search into a viewing, a Drive Plan application or a price
@@ -85,7 +85,7 @@ export default async function HummerBusPage() {
       />
       <PageIntro eyebrow="The Hummer bus specialists" title="The Toyota Hiace Hummer bus." imageUrl={cover}>
         <p>
-          The high-roof Hiace Nigeria calls the Hummer bus — for staff transport, schools, churches, hotels and commercial routes.
+          The big Hiace that Nigeria calls the Hummer bus, for staff transport, schools, churches, hotels and commercial routes.
           Sabicars keeps them in stock, sells one or several at once, and puts them on the 40% Drive Plan.
         </p>
       </PageIntro>

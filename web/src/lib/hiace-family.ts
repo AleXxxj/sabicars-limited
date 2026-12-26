@@ -5,13 +5,16 @@
  * "Hummer 1, 2, 3" are not Toyota's names, and the market does not use them
  * one way. These are Sabicars' own definitions, given by the dealership: the
  * number means the engine, the size and the face together. The engine figures
- * are Toyota's published outputs for those engines. One table feeds the
+ * are Toyota's published outputs for those engines. The roofs were settled by
+ * the dealership on 26 December 2026 and agree with our own photos: Hummer 1
+ * has the lower roof, Hummer 2 a taller one, Hummer 3 the highest. So "the
+ * high-roof Hiace" is not another name for a Hummer. One table feeds the
  * buyer's guide, its race, and Ask Sabicars, so none of them can disagree —
  * and when a listing contradicts it, the listing is what needs checking.
  */
 
 export type FamilyId = "square" | "short" | "hummer1" | "hummer2" | "hummer3";
-export type BusShape = "square" | "short" | "hummer" | "hummer-tall";
+export type BusShape = "square" | "short" | "hummer-low" | "hummer" | "hummer-tall";
 
 export interface FamilyMember {
   id: FamilyId;
@@ -75,31 +78,31 @@ export const FAMILY: FamilyMember[] = [
   {
     id: "hummer1",
     name: "Hummer 1",
-    what: "The fifth-generation high-roof Hiace with the 2.0 engine",
+    what: "The fifth-generation Hiace with the lower roof and the 2.0 engine",
     engine: "2.0-litre petrol (1TR)",
     power: "about 134 hp",
     torque: "182 Nm",
     hp: 134,
     nm: 182,
     seats: 16,
-    body: "High roof",
+    body: "The lowest roof of the three Hummers",
     size: 0.97,
     bestFor: "City staff and school runs on a tighter budget",
-    shape: "hummer",
+    shape: "hummer-low",
     color: "#a9aeb5",
     match: /hum+er ?(1|i|one)\b/i,
   },
   {
     id: "hummer2",
     name: "Hummer 2",
-    what: "The fifth-generation high-roof Hiace with the bigger 2.7 engine",
+    what: "The fifth-generation Hiace with a taller roof and the bigger 2.7 engine",
     engine: "2.7-litre petrol (2TR-FE)",
     power: "about 150–160 hp",
     torque: "about 245 Nm",
     hp: 155,
     nm: 245,
     seats: 18,
-    body: "High roof",
+    body: "A taller roof than a Hummer 1",
     size: 1,
     bestFor: "Full loads every day — staff buses, churches, interstate work",
     shape: "hummer",
@@ -109,7 +112,7 @@ export const FAMILY: FamilyMember[] = [
   {
     id: "hummer3",
     name: "Hummer 3",
-    what: "The 2.7 engine in the roomiest body: a higher roof and a longer cabin",
+    what: "The 2.7 engine in the roomiest body: the highest roof and the longest cabin",
     engine: "2.7-litre petrol (2TR-FE)",
     power: "about 150–160 hp",
     torque: "about 245 Nm",

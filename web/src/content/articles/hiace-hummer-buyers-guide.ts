@@ -25,7 +25,7 @@ export const hiaceHummerGuide = {
     {
       type: "summary",
       items: [
-        "A “Hummer bus” is the **high-roof Toyota Hiace** — the same bus Toyota has built since 2004, through several face-lifts.",
+        "A “Hummer bus” is the **big Toyota Hiace**, the same bus Toyota has built since 2004, through several face-lifts.",
         "At Sabicars, **Hummer 1** has the 2.0-litre engine; **Hummer 2 and 3** have the stronger 2.7, and Hummer 3 is the roomiest. Race them below.",
         "Check **six places** before you pay. The checklist below stays on your phone, so you can finish it at the showroom.",
         "You can drive one away on the **40% Drive Plan**: you pay 40% — 50% on a 2008 or 2009 bus — and Autochek finances the rest once its lender approves.",
@@ -36,16 +36,16 @@ export const hiaceHummerGuide = {
     { type: "h2", text: "Why Lagos calls it a Hummer" },
     {
       type: "p",
-      text: "The Hiace is Toyota’s workhorse van, and the fifth generation — launched in 2004 and still built for some markets — is the one on Nigerian roads. It comes with a standard roof and a high roof. The high-roof bus stands a head taller: passengers step in instead of stooping, and there is room for luggage inside.",
+      text: "The Hiace is Toyota’s workhorse van, and the fifth generation — launched in 2004 and still built for some markets — is the one on Nigerian roads. It comes in three roof heights. The higher the roof, the less passengers have to bend, and the more room there is for luggage inside.",
     },
     {
       type: "p",
-      text: "Next to a standard Hiace, the high-roof version looks the way a Hummer looks beside a saloon car — bigger, squarer, more imposing. That is the usual explanation for the nickname. Whatever its origin, the name stuck, and it is now what buyers ask for and search for.",
+      text: "Next to an older Hiace, it looks the way a Hummer looks beside a saloon car — bigger, squarer, more imposing. That is the usual explanation for the nickname. Whatever its origin, the name stuck, and it is now what buyers ask for and search for.",
     },
     {
       type: "image",
       url: "https://res.cloudinary.com/dbmtqpex2/image/upload/v1782005097/sabicars/bqvwqfxh1bzvfwfzgmyj.jpg",
-      alt: "A black 2019 Toyota Hiace high-roof bus at the Sabicars showroom",
+      alt: "A black 2019 Toyota Hiace Hummer 2 bus at the Sabicars showroom",
       caption: "A 2019 Hummer bus at the Sabicars showroom.",
     },
     { type: "h3", text: "Hummer 1, 2 or 3: what is the difference?" },
@@ -56,9 +56,9 @@ export const hiaceHummerGuide = {
     {
       type: "list",
       items: [
-        "**Hummer 1** has the 2.0-litre petrol engine (1TR), about 134 horsepower. It usually carries 16.",
-        "**Hummer 2** has the bigger 2.7-litre petrol engine (2TR-FE), about 150–160 horsepower, with a third more pulling power. It usually carries 18.",
-        "**Hummer 3** has the same 2.7 in the roomiest body: a higher roof and a longer cabin. It usually carries 18, with more headroom and legroom for each.",
+        "**Hummer 1** has the lower roof and the 2.0-litre petrol engine (1TR), about 134 horsepower. It usually carries 16.",
+        "**Hummer 2** has a taller roof and the bigger 2.7-litre petrol engine (2TR-FE), about 150–160 horsepower, with a third more pulling power. It usually carries 18.",
+        "**Hummer 3** has the same 2.7 in the roomiest body: the highest roof and the longest cabin. It usually carries 18, with more headroom and legroom for each.",
         "Each one has its own **face** — the lights and the grille — which is how people tell them apart across a yard.",
       ],
     },
@@ -229,7 +229,7 @@ export const hiaceHummerGuide = {
       items: [
         {
           q: "Why is it called a Hummer bus?",
-          a: "It is the Nigerian name for the high-roof Toyota Hiace. The usual explanation is its size and square shape: next to a standard Hiace it looks like a Hummer beside a saloon car.",
+          a: "It is the Nigerian name for the big Toyota Hiace. The usual explanation is its size and square shape: next to an older Hiace it looks like a Hummer beside a saloon car.",
         },
         {
           q: "How many seats does a Hummer bus have?",
@@ -237,7 +237,7 @@ export const hiaceHummerGuide = {
         },
         {
           q: "What is the difference between a Hummer 1 and a Hummer 2?",
-          a: "The engine and the size. At Sabicars, a Hummer 1 has the 2.0-litre petrol engine and usually 16 seats; a Hummer 2 has the 2.7-litre, with about a third more pulling power, and usually 18 seats. Full of passengers, the Hummer 2 pulls away more easily. Each also has its own face — lights and grille.",
+          a: "The engine, the roof and the size. At Sabicars, a Hummer 1 has the 2.0-litre petrol engine, the lower roof and usually 16 seats; a Hummer 2 has the 2.7-litre, with about a third more pulling power, a taller roof and usually 18 seats. Full of passengers, the Hummer 2 pulls away more easily. Each also has its own face — lights and grille.",
         },
         {
           q: "Is a Hummer 3 better than a Hummer 2?",

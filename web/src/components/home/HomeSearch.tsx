@@ -59,7 +59,7 @@ export function HomeSearch({
     if (!q) return [];
     const words = q.toLowerCase().split(/\s+/).filter((w) => w.length > 1 && !/^\d/.test(w) && !/^(under|below|less|than|for|a|an|the|my|with|down)$/.test(w));
     const out: Suggestion[] = [];
-    if (hummers && /hum+er/i.test(q)) out.push({ key: "hummer", label: "Hummer buses", hint: "Every Toyota Hiace high-roof in stock", href: "/hummer-bus" });
+    if (hummers && /hum+er/i.test(q)) out.push({ key: "hummer", label: "Hummer buses", hint: "Every Toyota Hiace Hummer in stock", href: "/hummer-bus" });
     if (words.length) {
       for (const t of terms) {
         const label = t.label.toLowerCase();

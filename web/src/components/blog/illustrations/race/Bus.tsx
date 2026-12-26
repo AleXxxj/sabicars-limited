@@ -5,9 +5,10 @@ import type { BusShape } from "@/lib/hiace-family";
 
 /**
  * Side views of the Hiace family, facing right: the square-faced old Hiace,
- * the short standard-roof Hiace, the high-roof Hummer and the taller, longer
- * Hummer 3. All share one frame, front wheels aligned, so a short bus really
- * looks short beside a Hummer 3.
+ * the short standard-roof Hiace, the Hummer 1 with its lower roof, the taller
+ * Hummer 2 and the tallest, longest Hummer 3. All share one frame, front
+ * wheels aligned, so a short bus really looks short beside a Hummer 3, and a
+ * Hummer 1 lower than a Hummer 2.
  *
  * Drawn facing left and mirrored. Wheels sit outside the mirror so turning
  * them clockwise rolls the bus forwards; the caller turns them, lights the
@@ -31,6 +32,24 @@ interface Geometry {
 }
 
 const GEOMETRY: Record<BusShape, Geometry> = {
+  // As long as the Hummer 2 below, with the roof just above the windows.
+  "hummer-low": {
+    body: "M78 300 L70 246 C70 222 80 206 104 200 L160 106 C168 92 182 87 202 86 L700 82 C724 82 734 94 736 114 L744 272 C745 292 734 300 716 300 L656 300 A56 56 0 0 0 544 300 L232 300 A56 56 0 0 0 120 300 Z",
+    windscreen: "M172 108 L256 105 L256 184 L126 186 Z",
+    windows: [
+      [280, 104, 114, 78],
+      [414, 103, 124, 79],
+      [552, 102, 136, 80],
+    ],
+    pillars: "M262 103 L262 298 M406 101 L406 298",
+    stripe: "M406 210 L740 205",
+    lamp: "M72 232 L96 226 L100 238 L74 244 Z",
+    tail: "M736 200 L744 200 L745 240 L737 240 Z",
+    brake: "M732 196 L748 196 L749 244 L733 244 Z",
+    rearWheel: 600,
+    rearX: 744,
+    heads: { y: 139, r: 14, xs: [312, 362, 446, 500, 590, 650] },
+  },
   hummer: {
     body: "M78 300 L70 246 C70 222 80 206 104 200 L164 88 C172 72 186 66 206 65 L700 60 C724 60 734 72 736 94 L744 272 C745 292 734 300 716 300 L656 300 A56 56 0 0 0 544 300 L232 300 A56 56 0 0 0 120 300 Z",
     windscreen: "M174 96 L256 93 L256 184 L126 186 Z",
