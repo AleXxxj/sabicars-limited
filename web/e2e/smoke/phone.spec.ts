@@ -37,6 +37,30 @@ test.describe("On a phone", () => {
     assertNoFaults(faults);
   });
 
+  test("the Hummer prices fit a small phone", async ({ page }) => {
+    const faults = watchForFaults(page);
+    // Many phones in Nigeria are 360px wide, narrower than this project's own. There, a price that may not break
+    // ("₦30M to ₦36M") once pushed all three cards past the margin and broke "Hummer 2" in two.
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("/hummer-bus");
+    expect(await overflowPx(page), "the Hummer page is wider than a small phone's screen").toBeLessThanOrEqual(1);
+    const names = page.getByRole("heading", { level: 3, name: /^Hummer [123]$/ });
+    test.skip((await names.count()) === 0, "No Hummer bus is in stock");
+    for (const name of await names.all()) {
+      const label = await name.textContent();
+      const fit = await name.evaluate((h) => {
+        const card = h.closest("li")!;
+        return {
+          past: card.getBoundingClientRect().right - card.parentElement!.getBoundingClientRect().right,
+          lines: Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)),
+        };
+      });
+      expect(fit.past, `the ${label} card runs past the page's margin`).toBeLessThanOrEqual(1);
+      expect(fit.lines, `"${label}" is broken over two lines`).toBe(1);
+    }
+    assertNoFaults(faults);
+  });
+
   test("a car's first screen ends at the phone bar, with the three buttons beneath it", async ({ page }) => {
     const faults = watchForFaults(page);
     test.skip((await stockCount(page)) === 0, "The site has no vehicles in stock");

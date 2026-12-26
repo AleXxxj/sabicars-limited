@@ -112,12 +112,13 @@ export default async function HummerBusPage() {
         <section className="mx-auto max-w-7xl px-5 pt-14 md:px-10 md:pt-20">
           <h2 className="text-display-3">Hummer bus price in Nigeria today</h2>
           <p className="mt-3 max-w-2xl text-text-secondary">Our own prices, for the buses we have now. Tap a year to see that bus.</p>
-          <ul className="mt-8 grid gap-3 md:gap-4 lg:grid-cols-3">
+          <ul className="mt-8 grid grid-cols-1 gap-3 md:gap-4 lg:grid-cols-3">
             {types.map((t) => (
               <li key={t.type} className="surface-card flex flex-col p-5 md:p-6">
-                <div className="flex items-baseline justify-between gap-4 lg:block">
-                  <h3 className="font-sans text-lg font-semibold tracking-normal text-text-primary">{t.label}</h3>
-                  <p className="figures whitespace-nowrap font-display text-[1.6rem] leading-none text-text-primary lg:mt-3 lg:text-[2rem]">{priceSpan(t)}</p>
+                {/* Sized from the screen, so "Hummer 2" and "₦30M to ₦36M" share a line on a 360px phone. A longer price drops under the name. */}
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 lg:block">
+                  <h3 className="whitespace-nowrap font-sans text-lg font-semibold tracking-normal text-text-primary">{t.label}</h3>
+                  <p className="figures whitespace-nowrap font-display text-[clamp(1.1rem,6.2vw,1.6rem)] leading-none text-text-primary lg:mt-3 lg:text-[2rem]">{priceSpan(t)}</p>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-text-secondary">{TYPES[t.type]}</p>
                 <p className="mt-auto flex flex-wrap gap-2 pt-4">
