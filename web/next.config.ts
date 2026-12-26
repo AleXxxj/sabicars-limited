@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { legacyRedirects } from "./src/lib/legacy/urls";
 import { PHOTO_CLOUD } from "./src/lib/media";
+import { site } from "./src/lib/site";
 
 const nextConfig: NextConfig = {
   images: {
@@ -37,15 +38,32 @@ const nextConfig: NextConfig = {
     // never changes under the same address: keep each resize for 31 days.
     minimumCacheTTL: 2_678_400,
   },
-  // Every address of the old site that search engines and shared links know,
-  // sent permanently to its new page (car and article ids are resolved by
-  // route handlers: app/car-detail.html, app/blog-post.html).
+  // First, the address Vercel gave the site, where it was tested until
+  // sabicars.com took over on 29 November 2026. Browsers and old messages
+  // still remember it, and its links kept a visitor there, so each page sends
+  // them to the same page of sabicars.com. What a machine calls still answers
+  // there: /api, because a payment service does not follow a redirect, and
+  // the two workers behind phone alerts, because a browser refuses a
+  // redirected one. Only that exact address: a deployment's own
+  // (sabicars-abc123.vercel.app) is how a release is looked at by itself.
+  //
+  // Then every address of the old site that search engines and shared links
+  // know, sent permanently to its new page (car and article ids are resolved
+  // by route handlers: app/car-detail.html, app/blog-post.html).
   async redirects() {
-    return legacyRedirects();
+    return [
+      {
+        source: "/:path((?!api/|staff-sw\\.js$|OneSignalSDKWorker\\.js$).*)",
+        has: [{ type: "host", value: "sabicars\\.vercel\\.app" }],
+        destination: `https://${site.domain}/:path`,
+        permanent: true,
+      },
+      ...legacyRedirects(),
+    ];
   },
-  // Vercel's own address (sabicars.vercel.app) serves the same pages as
-  // sabicars.com. It must keep working — link previews and the rehearsal use
-  // it — but it must never compete with sabicars.com on Google.
+  // Whatever still answers on an address of Vercel's (a deployment's own
+  // pages, and the few paths above) must never compete with sabicars.com on
+  // Google.
   async headers() {
     return [{ source: "/:path*", has: [{ type: "host", value: "(?<sub>.+)\\.vercel\\.app" }], headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
   },

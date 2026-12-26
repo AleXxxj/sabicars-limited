@@ -20,10 +20,8 @@
 #
 # Settings it reads (repository → Settings → Secrets and variables → Actions):
 #   secrets.CRON_SECRET   the same value as in Vercel. Needed only to send the alert.
-#   vars.SMOKE_BASE_URL   optional. Walk this address instead of https://sabicars.vercel.app:
-#                         set it to https://sabicars.com after switch day, the address
-#                         buyers use. (Before switch day that address is the old site;
-#                         leave the variable unset.)
+#   vars.SMOKE_BASE_URL   optional. Walk this address instead of https://sabicars.com, the
+#                         address buyers use. (sabicars.vercel.app only forwards there.)
 #
 # It can also be run by hand from the Actions tab against any address.
 
@@ -62,7 +60,7 @@ jobs:
         working-directory: web
     env:
       DEPLOY_SHA: ${{ github.sha }}
-      BASE_URL: ${{ inputs.base_url || vars.SMOKE_BASE_URL || 'https://sabicars.vercel.app' }}
+      BASE_URL: ${{ inputs.base_url || vars.SMOKE_BASE_URL || 'https://sabicars.com' }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       GH_TOKEN: ${{ github.token }}
     steps:
